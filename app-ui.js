@@ -1,10 +1,9 @@
-/* app-ui.js - IsoCalib v1.5.1 User Interface, Grid Controller & Smart Paste Filter (Grid Rebuild Fix) */
+/* app-ui.js - IsoCalib v1.5.1 User Interface, Grid Controller & Smart Paste Filter (Syntax Fixed) */
 
 (function () {
   window.currentMode = 'CO';
   window.areaMode = 'off';
 
-  // 1. 초기화 및 이벤트 바인딩
   function initApp() {
     bindEvents();
     updateUIForSystem();
@@ -42,7 +41,6 @@
     document.getElementById('btn-delete-selected')?.addEventListener('click', deleteSelectedRows);
     document.getElementById('btn-demo')?.addEventListener('click', loadDemoData);
 
-    // 모달 제어
     const toggleModal = (btnId, modalId) => {
       document.getElementById(btnId)?.addEventListener('click', () => {
         document.getElementById(modalId)?.classList.remove('hidden');
@@ -66,7 +64,6 @@
     setupQtegraSmartPaste();
   }
 
-  // 2. Qtegra / Isodat 스마트 붙여넣기 필터
   function setupQtegraSmartPaste() {
     const gridBody = document.getElementById('grid-body');
     if (!gridBody) return;
@@ -98,7 +95,6 @@
         
         let cols = rowStr.split('\t');
         
-        // 시료 ID 열에서 붙여넣고, 2번째 데이터가 Unknown 등일 경우 제거
         if (isPasteAtId && cols.length >= 2 && qtegraTypes.test(cols[1].trim())) {
           cols.splice(1, 1);
         }
@@ -128,7 +124,6 @@
     });
   }
 
-  // 3. UI 동적 업데이트 (체계 변경 시 표 본문 완전 재생성)
   function updateUIForSystem() {
     if (typeof PRESETS === 'undefined' || !PRESETS[window.currentMode]) return;
     const preset = PRESETS[window.currentMode];
@@ -144,7 +139,6 @@
     buildStandardCards(preset);
     buildGridHead(preset);
     
-    // [버그 수정] 분석 체계나 모드가 바뀔 때 표 구조(열 개수)가 변경되므로 본문을 완전히 초기화하고 새 셀로 재생성
     const tbody = document.getElementById('grid-body');
     if (tbody) {
       tbody.innerHTML = '';
@@ -166,29 +160,49 @@
     const l2 = isDual ? preset.elements[1].label : '';
 
     preset.stds.forEach((std, i) => {
-      container.innerHTML += createCardHTML(i + 1, std.name, l1, l2, std.v1, std.v2, false);
+      container.innerHTML += createCardHTML(i + 1, std.name, l1, l2, std.v1, std.v2, false, std.wt1, std.wt2);
       driftSel.innerHTML += `<option value="${i}" ${i === preset.defaultDriftAnchorIdx ? 'selected' : ''}>Anchor ${String(i + 1).padStart(2, '0')} (${std.name})</option>`;
     });
 
     if (preset.qcStd) {
-      container.innerHTML += createCardHTML('QC', preset.qcStd.name, l1, l2, preset.qcStd.v1, preset.qcStd.v2, true);
+      container.innerHTML += createCardHTML('QC', preset.qcStd.name, l1, l2, preset.qcStd.v1, preset.qcStd.v2, true, preset.qcStd.wt1, preset.qcStd.wt2);
     }
   }
 
-  function createCardHTML(idx, name, l1, l2, v1, v2, isQc) {
+  // [버그 해결] 잘렸던 원소 함량(wt1, wt2) 부분 및 닫는 태그 완벽 복구
+  function createCardHTML(idx, name, l1, l2, v1, v2, isQc, wt1, wt2) {
     const title = isQc ? `<span class="text-emerald-700">● 품질관리(QC) 검증 표준</span>` : `앵커 표준물질 ${String(idx).padStart(2, '0')}`;
     const role = isQc ? 'qc' : `anchor-${idx}`;
     const border = isQc ? 'border-emerald-300 bg-emerald-50/20' : 'border-[#d1cfc7] bg-white';
     const tag = isQc ? 'qc' : `anc${idx}`;
+    
+    const hasArea = ['linearity', 'blank_lin'].includes(window.areaMode);
+    const wtClass = hasArea ? 'flex' : 'hidden'; 
+
     const v2Html = l2 ? `
       <div class="space-y-1">
         <div class="flex justify-between text-[10px] font-mono text-stone-500">
           <span>${l2} ${isQc ? '공인값' : '참값'}</span>
           <span>‰</span>
         </div>
-        <input type="number" step="0.001" id="std-${tag}-v2" value="${v2}" class="w-full bg-[#fbfaf8] border border-[#c7c5bc] px-2 py-1.5 text-xs font-mono text-stone-900 focus:outline-none focus:border-stone-900 shadow-sm">
+        <input type="number" step="0.001" id="std-${tag}-v2" value="${v2 !== undefined ? v2 : ''}" class="w-full bg-[#fbfaf8] border border-[#c7c5bc] px-2 py-1.5 text-xs font-mono text-stone-900 focus:outline-none focus:border-stone-900 shadow-sm">
       </div>
     ` : '';
+
+    const wtHtml = `
+      <div class="${wtClass} items-center gap-3 pt-2 mt-2 border-t border-stone-200">
+        <div class="flex-1 flex items-center space-x-1.5">
+          <span class="text-[10px] font-mono text-stone-500">wt%₁</span>
+          <input type="number" step="0.01" id="std-${tag}-wt1" value="${wt1 !== undefined ? wt1 : ''}" class="w-full bg-[#fbfaf8] border border-[#c7c5bc] px-2 py-1.5 text-xs font-mono text-stone-900 focus:outline-none focus:border-stone-900 shadow-sm">
+        </div>
+        ${l2 ? `
+        <div class="flex-1 flex items-center space-x-1.5">
+          <span class="text-[10px] font-mono text-stone-500">wt%₂</span>
+          <input type="number" step="0.01" id="std-${tag}-wt2" value="${wt2 !== undefined ? wt2 : ''}" class="w-full bg-[#fbfaf8] border border-[#c7c5bc] px-2 py-1.5 text-xs font-mono text-stone-900 focus:outline-none focus:border-stone-900 shadow-sm">
+        </div>
+        ` : ''}
+      </div>
+    `;
 
     return `
       <div class="border ${border} p-3 space-y-3" data-role="${role}">
@@ -202,10 +216,11 @@
               <span>${l1} ${isQc ? '공인값' : '참값'}</span>
               <span>‰</span>
             </div>
-            <input type="number" step="0.001" id="std-${tag}-v1" value="${v1}" class="w-full bg-[#fbfaf8] border border-[#c7c5bc] px-2 py-1.5 text-xs font-mono text-stone-900 focus:outline-none focus:border-stone-900 shadow-sm">
+            <input type="number" step="0.001" id="std-${tag}-v1" value="${v1 !== undefined ? v1 : ''}" class="w-full bg-[#fbfaf8] border border-[#c7c5bc] px-2 py-1.5 text-xs font-mono text-stone-900 focus:outline-none focus:border-stone-900 shadow-sm">
           </div>
           ${v2Html}
         </div>
+        ${wtHtml}
       </div>
     `;
   }
