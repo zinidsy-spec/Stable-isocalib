@@ -1,15 +1,55 @@
-/* app-ui.js - IsoCalib v1.5.1 User Interface, Grid Controller & Smart Paste Filter (Syntax Fixed) */
+/* app-ui.js - IsoCalib v1.5.1 User Interface, Grid Controller & Smart Paste Filter (Full Bindings Restored) */
 
 (function () {
   window.currentMode = 'CO';
   window.areaMode = 'off';
+  window.currentLang = localStorage.getItem('isocalib_lang') || 'ko';
 
+  // 1. 초기화 및 이벤트 바인딩
   function initApp() {
     bindEvents();
+    setLang(window.currentLang); // 언어 초기화
+    updateUIForSystem();         // UI 초기화
+  }
+
+  // [복구] 다국어(한/영) 텍스트 변경 및 버튼 스타일 토글 로직
+  function setLang(lang) {
+    window.currentLang = lang;
+    localStorage.setItem('isocalib_lang', lang);
+    
+    if (typeof TRANSLATIONS !== 'undefined' && TRANSLATIONS[lang]) {
+      const dict = TRANSLATIONS[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          if (el.tagName === 'INPUT' && (el.type === 'button' || el.type === 'submit')) el.value = dict[key];
+          else el.innerHTML = dict[key];
+        }
+      });
+      document.querySelectorAll('optgroup[data-i18n-label]').forEach(el => {
+        const key = el.getAttribute('data-i18n-label');
+        if (dict[key]) el.label = dict[key];
+      });
+    }
+
+    const btnKo = document.getElementById('lang-ko');
+    const btnEn = document.getElementById('lang-en');
+    if (btnKo && btnEn) {
+      if (lang === 'en') {
+        btnEn.className = 'px-2 py-0.5 bg-stone-900 text-white transition cursor-pointer';
+        btnKo.className = 'px-2 py-0.5 text-stone-600 hover:text-stone-900 transition cursor-pointer';
+      } else {
+        btnKo.className = 'px-2 py-0.5 bg-stone-900 text-white transition cursor-pointer';
+        btnEn.className = 'px-2 py-0.5 text-stone-600 hover:text-stone-900 transition cursor-pointer';
+      }
+    }
+    
+    // 표 헤더와 카드 텍스트 언어 갱신
     updateUIForSystem();
   }
 
   function bindEvents() {
+    // 시스템 설정 변경 이벤트
     const presetSel = document.getElementById('isotope-preset');
     if (presetSel) {
       presetSel.addEventListener('change', (e) => {
@@ -36,11 +76,25 @@
       });
     }
 
+    // 그리드 제어 이벤트
     document.getElementById('btn-add-row')?.addEventListener('click', () => addGridRows(30));
     document.getElementById('btn-clear')?.addEventListener('click', clearGrid);
     document.getElementById('btn-delete-selected')?.addEventListener('click', deleteSelectedRows);
     document.getElementById('btn-demo')?.addEventListener('click', loadDemoData);
 
+    // [복구] 언어 토글 버튼 연결
+    document.getElementById('lang-ko')?.addEventListener('click', () => setLang('ko'));
+    document.getElementById('lang-en')?.addEventListener('click', () => setLang('en'));
+
+    // [복구] 핵심 연산 및 보고서 내보내기 기능 연결 (math-core.js / plot-export.js)
+    document.getElementById('btn-calc')?.addEventListener('click', () => {
+      if (typeof window.runCalibration === 'function') window.runCalibration();
+    });
+    document.getElementById('btn-export')?.addEventListener('click', () => {
+      if (typeof window.exportExcelReport === 'function') window.exportExcelReport();
+    });
+
+    // 모달 제어
     const toggleModal = (btnId, modalId) => {
       document.getElementById(btnId)?.addEventListener('click', () => {
         document.getElementById(modalId)?.classList.remove('hidden');
@@ -64,6 +118,7 @@
     setupQtegraSmartPaste();
   }
 
+  // 2. Qtegra / Isodat 스마트 붙여넣기 필터
   function setupQtegraSmartPaste() {
     const gridBody = document.getElementById('grid-body');
     if (!gridBody) return;
@@ -124,6 +179,7 @@
     });
   }
 
+  // 3. UI 동적 업데이트 (체계 변경 시 표 본문 재생성)
   function updateUIForSystem() {
     if (typeof PRESETS === 'undefined' || !PRESETS[window.currentMode]) return;
     const preset = PRESETS[window.currentMode];
@@ -169,9 +225,13 @@
     }
   }
 
-  // [버그 해결] 잘렸던 원소 함량(wt1, wt2) 부분 및 닫는 태그 완벽 복구
   function createCardHTML(idx, name, l1, l2, v1, v2, isQc, wt1, wt2) {
-    const title = isQc ? `<span class="text-emerald-700">● 품질관리(QC) 검증 표준</span>` : `앵커 표준물질 ${String(idx).padStart(2, '0')}`;
+    const isEn = window.currentLang === 'en';
+    const title = isQc 
+      ? `<span class="text-emerald-700">● ${isEn ? 'QC Standard' : '품질관리(QC) 검증 표준'}</span>` 
+      : `${isEn ? 'Anchor Standard' : '앵커 표준물질'} ${String(idx).padStart(2, '0')}`;
+    const certText = isQc ? (isEn ? 'Certified' : '공인값') : (isEn ? 'True' : '참값');
+    
     const role = isQc ? 'qc' : `anchor-${idx}`;
     const border = isQc ? 'border-emerald-300 bg-emerald-50/20' : 'border-[#d1cfc7] bg-white';
     const tag = isQc ? 'qc' : `anc${idx}`;
@@ -182,7 +242,7 @@
     const v2Html = l2 ? `
       <div class="space-y-1">
         <div class="flex justify-between text-[10px] font-mono text-stone-500">
-          <span>${l2} ${isQc ? '공인값' : '참값'}</span>
+          <span>${l2} ${certText}</span>
           <span>‰</span>
         </div>
         <input type="number" step="0.001" id="std-${tag}-v2" value="${v2 !== undefined ? v2 : ''}" class="w-full bg-[#fbfaf8] border border-[#c7c5bc] px-2 py-1.5 text-xs font-mono text-stone-900 focus:outline-none focus:border-stone-900 shadow-sm">
@@ -213,7 +273,7 @@
         <div class="grid ${l2 ? 'grid-cols-2 gap-3' : 'grid-cols-1'}">
           <div class="space-y-1">
             <div class="flex justify-between text-[10px] font-mono text-stone-500">
-              <span>${l1} ${isQc ? '공인값' : '참값'}</span>
+              <span>${l1} ${certText}</span>
               <span>‰</span>
             </div>
             <input type="number" step="0.001" id="std-${tag}-v1" value="${v1 !== undefined ? v1 : ''}" class="w-full bg-[#fbfaf8] border border-[#c7c5bc] px-2 py-1.5 text-xs font-mono text-stone-900 focus:outline-none focus:border-stone-900 shadow-sm">
@@ -229,6 +289,7 @@
     const thead = document.getElementById('grid-head');
     if (!thead) return;
     
+    const isEn = window.currentLang === 'en';
     const isDual = preset.elements.length === 2;
     const l1 = preset.elements[0].label;
     const l2 = isDual ? preset.elements[1].label : '';
@@ -238,7 +299,7 @@
       <tr>
         <th class="w-10 p-2.5 text-center border border-[#d1cfc7]">#</th>
         <th class="w-12 p-2.5 text-center border border-[#d1cfc7]">USE</th>
-        <th class="p-2.5 min-w-[140px] border border-[#d1cfc7]">시료/표준 ID</th>
+        <th class="p-2.5 min-w-[140px] border border-[#d1cfc7]">${isEn ? 'Sample ID' : '시료/표준 ID'}</th>
     `;
     
     if (hasArea) html += `<th class="p-2.5 text-right text-stone-500 border border-[#d1cfc7]">Weight (mg)</th>`;
