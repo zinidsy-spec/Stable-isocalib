@@ -1,4 +1,4 @@
-/* app-ui.js - IsoCalib v1.5.0 User Interface, Grid Controller & Qtegra Smart Paste Filter */
+/* app-ui.js - IsoCalib v1.5.0 User Interface, Grid Controller & Qtegra Smart Paste Filter (Grid Lines Restored) */
 
 (function () {
   window.currentMode = 'CO';
@@ -213,6 +213,7 @@
     `;
   }
 
+  // 세로선(Border)이 복구된 테이블 헤더 생성기
   function buildGridHead(preset) {
     const thead = document.getElementById('grid-head');
     if (!thead) return;
@@ -224,24 +225,25 @@
 
     let html = `
       <tr>
-        <th class="w-10 p-2.5 text-center">#</th>
-        <th class="w-12 p-2.5 text-center">USE</th>
-        <th class="p-2.5 min-w-[140px]">시료/표준 ID</th>
+        <th class="w-10 p-2.5 text-center border border-[#d1cfc7]">#</th>
+        <th class="w-12 p-2.5 text-center border border-[#d1cfc7]">USE</th>
+        <th class="p-2.5 min-w-[140px] border border-[#d1cfc7]">시료/표준 ID</th>
     `;
     
-    if (hasArea) html += `<th class="p-2.5 text-right text-stone-500">Weight (mg)</th>`;
-    if (hasArea) html += `<th class="p-2.5 text-right text-amber-700">Area ${l1} (Vs)</th>`;
-    html += `<th class="p-2.5 text-right">RAW ${l1}</th><th class="p-2.5 text-right text-stone-500">1σ SD</th>`;
+    if (hasArea) html += `<th class="p-2.5 text-right text-stone-500 border border-[#d1cfc7]">Weight (mg)</th>`;
+    if (hasArea) html += `<th class="p-2.5 text-right text-amber-700 border border-[#d1cfc7]">Area ${l1} (Vs)</th>`;
+    html += `<th class="p-2.5 text-right border border-[#d1cfc7]">RAW ${l1}</th><th class="p-2.5 text-right text-stone-500 border border-[#d1cfc7]">1σ SD</th>`;
     
     if (isDual) {
-      if (hasArea) html += `<th class="p-2.5 text-right text-amber-700">Area ${l2} (Vs)</th>`;
-      html += `<th class="p-2.5 text-right">RAW ${l2}</th><th class="p-2.5 text-right text-stone-500">1σ SD</th>`;
+      if (hasArea) html += `<th class="p-2.5 text-right text-amber-700 border border-[#d1cfc7]">Area ${l2} (Vs)</th>`;
+      html += `<th class="p-2.5 text-right border border-[#d1cfc7]">RAW ${l2}</th><th class="p-2.5 text-right text-stone-500 border border-[#d1cfc7]">1σ SD</th>`;
     }
     
     html += `</tr>`;
     thead.innerHTML = html;
   }
 
+  // 세로선(Border)이 복구된 테이블 본문 행 생성기
   function addGridRows(count) {
     const tbody = document.getElementById('grid-body');
     if (!tbody) return;
@@ -255,13 +257,14 @@
     for (let i = 0; i < count; i++) {
       const tr = document.createElement('tr');
       tr.className = 'hover:bg-stone-50/50 transition-colors';
+      
       let html = `
-        <td class="p-2 text-center text-[11px] font-semibold text-stone-400 font-mono row-num select-none"></td>
-        <td class="p-2 text-center"><input type="checkbox" checked class="w-3.5 h-3.5 accent-stone-800 cursor-pointer"></td>
-        <td class="p-1"><input type="text" class="w-full h-8 px-2 bg-transparent border border-transparent hover:border-[#e5e3dc] focus:border-stone-500 focus:bg-white focus:outline-none transition"></td>
+        <td class="p-2 text-center text-[11px] font-semibold text-stone-400 font-mono row-num select-none border border-[#e5e3dc]"></td>
+        <td class="p-2 text-center border border-[#e5e3dc]"><input type="checkbox" checked class="w-3.5 h-3.5 accent-stone-800 cursor-pointer"></td>
+        <td class="p-1 border border-[#e5e3dc]"><input type="text" class="w-full h-8 px-2 bg-transparent border border-transparent hover:border-[#e5e3dc] focus:border-stone-500 focus:bg-white focus:outline-none transition"></td>
       `;
       
-      const numInput = `<td class="p-1"><input type="text" class="w-full h-8 px-2 text-right bg-transparent border border-transparent hover:border-[#e5e3dc] focus:border-stone-500 focus:bg-white focus:outline-none font-mono transition"></td>`;
+      const numInput = `<td class="p-1 border border-[#e5e3dc]"><input type="text" class="w-full h-8 px-2 text-right bg-transparent border border-transparent hover:border-[#e5e3dc] focus:border-stone-500 focus:bg-white focus:outline-none font-mono transition"></td>`;
       
       if (hasArea) html += numInput;
       if (hasArea) html += numInput;
