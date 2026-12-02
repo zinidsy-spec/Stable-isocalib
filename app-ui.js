@@ -1,4 +1,4 @@
-/* app-ui.js - IsoCalib v1.5.0 User Interface, Grid Controller & Qtegra Smart Paste Filter (Grid Lines Restored) */
+/* app-ui.js - IsoCalib v1.5.1 User Interface, Grid Controller & Smart Paste Filter (Grid Rebuild Fix) */
 
 (function () {
   window.currentMode = 'CO';
@@ -8,7 +8,6 @@
   function initApp() {
     bindEvents();
     updateUIForSystem();
-    addGridRows(30);
   }
 
   function bindEvents() {
@@ -67,7 +66,7 @@
     setupQtegraSmartPaste();
   }
 
-  // 2. Qtegra / Isodat 스마트 붙여넣기 필터 (핵심 로직)
+  // 2. Qtegra / Isodat 스마트 붙여넣기 필터
   function setupQtegraSmartPaste() {
     const gridBody = document.getElementById('grid-body');
     if (!gridBody) return;
@@ -88,33 +87,29 @@
       const startRowIdx = Array.from(tbody.children).indexOf(startTr);
       const startColIdx = Array.from(startTr.children).indexOf(startTd);
 
-      // 시료/표준 ID 컬럼(인덱스 2)에서 붙여넣기를 시작했는지 확인
       const isPasteAtId = startColIdx === 2;
-      
-      // Qtegra/Isodat에서 발생하는 의미 없는 Sample Type 키워드 정규식
       const qtegraTypes = /^(unknown|standard|blank|reference|qc|cal|std|sample|blk|quality|check)$/i;
 
       const rows = clipboardText.split(/\r?\n/);
       let rowOffset = 0;
 
       rows.forEach((rowStr) => {
-        if (!rowStr.trim()) return; // 빈 줄 무시
+        if (!rowStr.trim()) return; 
         
         let cols = rowStr.split('\t');
         
-        // [스마트 필터] ID 셀에서 시작했고, 2번째 열이 Unknown 등 Type 문자열이면 해당 열을 즉시 삭제
+        // 시료 ID 열에서 붙여넣고, 2번째 데이터가 Unknown 등일 경우 제거
         if (isPasteAtId && cols.length >= 2 && qtegraTypes.test(cols[1].trim())) {
           cols.splice(1, 1);
         }
 
         let targetTr = tbody.children[startRowIdx + rowOffset];
         if (!targetTr) {
-          addGridRows(1); // 캔버스가 모자라면 자동 확장
+          addGridRows(1);
           targetTr = tbody.children[startRowIdx + rowOffset];
         }
 
         let dataIdx = 0;
-        // 남은 열들을 우측으로 순차적 분배
         for (let c = startColIdx; c < targetTr.children.length; c++) {
           if (dataIdx >= cols.length) break;
           
@@ -122,7 +117,6 @@
           const input = td.querySelector('input');
           if (input && !input.readOnly && !input.disabled) {
             input.value = cols[dataIdx].trim();
-            // 값 변경 이벤트 발생 (validation 및 저장용)
             input.dispatchEvent(new Event('input', { bubbles: true }));
             dataIdx++;
           }
@@ -134,17 +128,15 @@
     });
   }
 
-  // 3. UI 동적 업데이트 (표준물질 카드 및 그리드 헤더 생성)
+  // 3. UI 동적 업데이트 (체계 변경 시 표 본문 완전 재생성)
   function updateUIForSystem() {
     if (typeof PRESETS === 'undefined' || !PRESETS[window.currentMode]) return;
     const preset = PRESETS[window.currentMode];
     
-    // 산소 스케일 토글 표시 여부
     const isCarbonate = window.currentMode === 'CO';
     const oScaleWrap = document.getElementById('oxygen-scale-wrapper');
     if (oScaleWrap) oScaleWrap.classList.toggle('hidden', !isCarbonate);
 
-    // 선형성 옵션 표시 여부
     const isEa = ['CN', 'EA_C', 'EA_N', 'CH', 'S'].includes(window.currentMode);
     const manLin = document.getElementById('manual-linearity-container');
     if (manLin) manLin.classList.toggle('hidden', !isEa || window.areaMode === 'off');
@@ -152,8 +144,13 @@
     buildStandardCards(preset);
     buildGridHead(preset);
     
-    // 기존 입력 데이터 초기화
-    clearGrid();
+    // [버그 수정] 분석 체계나 모드가 바뀔 때 표 구조(열 개수)가 변경되므로 본문을 완전히 초기화하고 새 셀로 재생성
+    const tbody = document.getElementById('grid-body');
+    if (tbody) {
+      tbody.innerHTML = '';
+      if (typeof window.sequenceAuditNotes !== 'undefined') window.sequenceAuditNotes = {};
+      addGridRows(30);
+    }
   }
 
   function buildStandardCards(preset) {
@@ -213,7 +210,6 @@
     `;
   }
 
-  // 세로선(Border)이 복구된 테이블 헤더 생성기
   function buildGridHead(preset) {
     const thead = document.getElementById('grid-head');
     if (!thead) return;
@@ -243,7 +239,6 @@
     thead.innerHTML = html;
   }
 
-  // 세로선(Border)이 복구된 테이블 본문 행 생성기
   function addGridRows(count) {
     const tbody = document.getElementById('grid-body');
     if (!tbody) return;
@@ -307,7 +302,6 @@
     if (selected.length > 0) {
       selected.forEach(tr => tr.remove());
     } else {
-      // 선택된 행이 없으면 값이 전혀 없는 빈 행들을 삭제
       Array.from(tbody.children).forEach(tr => {
         const inputs = Array.from(tr.querySelectorAll('input[type="text"]'));
         if (inputs.every(inp => inp.value.trim() === '')) {
@@ -391,7 +385,6 @@
     const tbody = document.getElementById('grid-body');
     if (!tbody) return;
 
-    // 필요 행 추가
     if (tbody.children.length < demoData.length) {
       addGridRows(demoData.length - tbody.children.length + 5);
     }
@@ -409,6 +402,5 @@
     });
   }
 
-  // DOM 로드 시 실행
   window.addEventListener('DOMContentLoaded', initApp);
 })();
