@@ -1,4 +1,4 @@
-/* qc-tracker.js - IsoCalib v1.5.5 Longitudinal Laboratory QC Shewhart Control Chart (Modal Auto-Init & Null-Safe) */
+/* qc-tracker.js - IsoCalib v1.5.6 Longitudinal Laboratory QC Shewhart Control Chart (Dual-Element Switcher) */
 
 (function () {
   const QC_STORAGE_KEY = 'isocalib_longterm_qc_logs_v1';
@@ -21,10 +21,23 @@
     localStorage.setItem(QC_STORAGE_KEY, JSON.stringify(logs));
   }
 
-  // index.html에 qc-tracker-modal이 없더라도 자동으로 DOM을 생성해 연결
   function ensureQcModalExists() {
     let modal = document.getElementById('qc-tracker-modal');
-    if (modal) return modal;
+    if (modal) {
+      // 기존 index.html에 정적 모달이 있더라도 원소 전환 셀렉터가 없으면 자동 주입
+      const filterRow = modal.querySelector('#qc-filter-inst')?.closest('div');
+      if (filterRow && !document.getElementById('qc-filter-el')) {
+        const elLabel = document.createElement('label');
+        elLabel.className = 'flex items-center space-x-1.5';
+        elLabel.innerHTML = `
+          <span class="text-stone-500">Isotope:</span>
+          <select id="qc-filter-el" class="bg-[#fbfaf8] border border-[#c7c5bc] px-2 py-1 text-xs font-bold text-stone-900"></select>
+        `;
+        filterRow.appendChild(elLabel);
+        elLabel.querySelector('#qc-filter-el')?.addEventListener('change', renderQcModal);
+      }
+      return modal;
+    }
 
     modal = document.createElement('div');
     modal.id = 'qc-tracker-modal';
@@ -50,6 +63,10 @@
                 <span class="text-stone-500">Instrument:</span>
                 <select id="qc-filter-inst" class="bg-[#fbfaf8] border border-[#c7c5bc] px-2 py-1 text-xs"></select>
               </label>
+              <label class="flex items-center space-x-1.5">
+                <span class="text-stone-500">Isotope:</span>
+                <select id="qc-filter-el" class="bg-[#fbfaf8] border border-[#c7c5bc] px-2 py-1 text-xs font-bold text-stone-900"></select>
+              </label>
             </div>
             <div class="flex items-center space-x-2">
               <button id="btn-export-qc-json" type="button" class="px-2.5 py-1 bg-white border border-[#c7c5bc] hover:border-stone-900 text-xs cursor-pointer">Backup JSON</button>
@@ -74,6 +91,7 @@
                   <th class="p-2 text-right">El 1 Mean ± 1σ</th>
                   <th class="p-2 text-right">Bias 1</th>
                   <th class="p-2 text-right">El 2 Mean ± 1σ</th>
+                  <th class="p-2 text-right">Bias 2</th>
                   <th class="p-2 text-center">Status</th>
                   <th class="p-2">Memo</th>
                   <th class="p-2 text-center">Action</th>
@@ -95,6 +113,7 @@
     });
     modal.querySelector('#qc-filter-std')?.addEventListener('change', renderQcModal);
     modal.querySelector('#qc-filter-inst')?.addEventListener('change', renderQcModal);
+    modal.querySelector('#qc-filter-el')?.addEventListener('change', renderQcModal);
 
     modal.querySelector('#btn-export-qc-json')?.addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(loadQcLogs(), null, 2)], { type: 'application/json' });
@@ -231,6 +250,7 @@
 
     const stdFilter = document.getElementById('qc-filter-std');
     const instFilter = document.getElementById('qc-filter-inst');
+    const elFilter = document.getElementById('qc-filter-el');
 
     const uniqueStds = [...new Set(logs.map(l => l.qcName))];
     const prevStd = stdFilter.value;
@@ -258,12 +278,25 @@
     const chartDiv = document.getElementById('qc-shewhart-plot');
 
     if (filtered.length === 0) {
+      if (elFilter) elFilter.innerHTML = `<option value="1">-</option>`;
       summaryEl.innerHTML = `<span class="text-stone-500 font-mono text-xs">${isEn ? 'No logged QC runs match the current filter.' : '선택한 조건의 장기 QC 기록이 없습니다.'}</span>`;
       tbody.innerHTML = '';
       chartDiv.innerHTML = '';
       return;
     }
 
+    const hasEl2 = filtered.some(l => l.mean2 !== null && l.mean2 !== undefined && !isNaN(Number(l.mean2)));
+    const el1Name = filtered[0].el1Label || 'Element 1';
+    const el2Name = hasEl2 ? (filtered.find(l => l.el2Label)?.el2Label || 'Element 2') : null;
+
+    if (elFilter) {
+      const prevEl = elFilter.value || '1';
+      elFilter.innerHTML = `<option value="1">${el1Name}</option>` + (hasEl2 ? `<option value="2">${el2Name}</option>` : '');
+      elFilter.value = (hasEl2 && prevEl === '2') ? '2' : '1';
+    }
+    const activeEl = (elFilter && hasEl2 && elFilter.value === '2') ? '2' : '1';
+
+    // Element 1 통계
     const vals1 = filtered.map(l => Number(l.mean1));
     const cert1 = Number(filtered[filtered.length - 1].true1);
     const grandMean1 = vals1.reduce((a, b) => a + b, 0) / vals1.length;
@@ -271,10 +304,11 @@
       ? Math.sqrt(vals1.reduce((s, v) => s + Math.pow(v - grandMean1, 2), 0) / (vals1.length - 1))
       : (Number(filtered[0].sd1) || 0.03);
 
-    const hasEl2 = filtered.some(l => l.mean2 !== null && l.mean2 !== undefined && !isNaN(Number(l.mean2)));
+    // Element 2 통계
+    let f2 = [];
     let grandMean2 = 0, grandSd2 = 0, cert2 = 0;
     if (hasEl2) {
-      const f2 = filtered.filter(l => l.mean2 !== null && l.mean2 !== undefined && !isNaN(Number(l.mean2)));
+      f2 = filtered.filter(l => l.mean2 !== null && l.mean2 !== undefined && !isNaN(Number(l.mean2)));
       const vals2 = f2.map(l => Number(l.mean2));
       cert2 = Number(f2[f2.length - 1].true2);
       grandMean2 = vals2.reduce((a, b) => a + b, 0) / vals2.length;
@@ -283,68 +317,80 @@
         : (Number(f2[0].sd2) || 0.04);
     }
 
+    const card1Ring = activeEl === '1' ? 'border-stone-900 ring-1 ring-stone-900' : 'border-stone-200';
+    const card2Ring = activeEl === '2' ? 'border-stone-900 ring-1 ring-stone-900' : 'border-stone-200';
+
     summaryEl.innerHTML = `
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs">
         <div class="bg-white border border-stone-200 p-3">
           <div class="text-[10px] text-stone-400 uppercase">Total Logged Sessions</div>
           <div class="text-lg font-bold text-stone-900 mt-0.5">${filtered.length} runs <span class="text-xs font-normal text-stone-500">(${selStd})</span></div>
         </div>
-        <div class="bg-white border border-stone-200 p-3">
-          <div class="text-[10px] text-stone-400 uppercase">${filtered[0].el1Label} Long-Term Mean ± 1σ</div>
+        <div class="bg-white border ${card1Ring} p-3">
+          <div class="text-[10px] text-stone-400 uppercase">${el1Name} Long-Term Mean ± 1σ</div>
           <div class="text-sm font-bold text-stone-900 mt-1">${grandMean1.toFixed(3)} ± ${grandSd1.toFixed(3)} ‰ <span class="text-[11px] font-normal text-emerald-700">(Ref: ${cert1.toFixed(3)})</span></div>
         </div>
-        <div class="bg-white border border-stone-200 p-3">
-          <div class="text-[10px] text-stone-400 uppercase">${hasEl2 ? filtered[0].el2Label + ' Long-Term Mean ± 1σ' : 'Secondary Element'}</div>
+        <div class="bg-white border ${card2Ring} p-3">
+          <div class="text-[10px] text-stone-400 uppercase">${hasEl2 ? el2Name + ' Long-Term Mean ± 1σ' : 'Secondary Element'}</div>
           <div class="text-sm font-bold text-stone-900 mt-1">${hasEl2 ? `${grandMean2.toFixed(3)} ± ${grandSd2.toFixed(3)} ‰ <span class="text-[11px] font-normal text-emerald-700">(Ref: ${cert2.toFixed(3)})</span>` : 'N/A'}</div>
         </div>
       </div>
     `;
 
-    const xLabels = filtered.map((l, i) => `#${i + 1} (${l.dateStr})`);
+    // 선택된 원소(1 또는 2) 기준 Shewhart 관리도 데이터 구성
+    const plotLogs = activeEl === '2' ? f2 : filtered;
+    const plotVals = activeEl === '2' ? f2.map(l => Number(l.mean2)) : vals1;
+    const plotSds = activeEl === '2' ? f2.map(l => Number(l.sd2) || 0) : filtered.map(l => Number(l.sd1) || 0);
+    const plotCert = activeEl === '2' ? cert2 : cert1;
+    const plotMean = activeEl === '2' ? grandMean2 : grandMean1;
+    const plotSd = activeEl === '2' ? grandSd2 : grandSd1;
+    const plotLabel = activeEl === '2' ? el2Name : el1Name;
+
+    const xLabels = plotLogs.map((l, i) => `#${i + 1} (${l.dateStr})`);
     const lineX = xLabels.length === 1 ? [xLabels[0]] : [xLabels[0], xLabels[xLabels.length - 1]];
     const linePts = (yVal) => lineX.map(() => yVal);
 
     const traces = [
       {
         x: xLabels,
-        y: vals1,
+        y: plotVals,
         mode: 'lines+markers',
-        name: `${filtered[0].el1Label} Mean`,
+        name: `${plotLabel} Mean`,
         marker: { size: 7, color: '#111827' },
         line: { color: '#111827', width: 1.5 },
-        error_y: { type: 'data', array: filtered.map(l => Number(l.sd1) || 0), visible: true, color: '#6b7280', thickness: 1 }
+        error_y: { type: 'data', array: plotSds, visible: true, color: '#6b7280', thickness: 1 }
       },
       {
         x: lineX,
-        y: linePts(cert1),
+        y: linePts(plotCert),
         mode: 'lines',
-        name: `Certified (${cert1.toFixed(3)}‰)`,
+        name: `Certified (${plotCert.toFixed(3)}‰)`,
         line: { color: '#047857', width: 1.8 }
       },
       {
         x: lineX,
-        y: linePts(grandMean1 + 2 * grandSd1),
+        y: linePts(plotMean + 2 * plotSd),
         mode: 'lines',
         name: '+2σ Warning',
         line: { color: '#d97706', width: 1.2, dash: 'dash' }
       },
       {
         x: lineX,
-        y: linePts(grandMean1 - 2 * grandSd1),
+        y: linePts(plotMean - 2 * plotSd),
         mode: 'lines',
         name: '-2σ Warning',
         line: { color: '#d97706', width: 1.2, dash: 'dash' }
       },
       {
         x: lineX,
-        y: linePts(grandMean1 + 3 * grandSd1),
+        y: linePts(plotMean + 3 * plotSd),
         mode: 'lines',
         name: '+3σ Action',
         line: { color: '#dc2626', width: 1.2, dash: 'dot' }
       },
       {
         x: lineX,
-        y: linePts(grandMean1 - 3 * grandSd1),
+        y: linePts(plotMean - 3 * plotSd),
         mode: 'lines',
         name: '-3σ Action',
         line: { color: '#dc2626', width: 1.2, dash: 'dot' }
@@ -353,20 +399,22 @@
 
     if (typeof Plotly !== 'undefined') {
       Plotly.newPlot('qc-shewhart-plot', traces, {
-        title: { text: `Shewhart Control Chart — ${selStd} (${filtered[0].el1Label})`, font: { family: 'Newsreader, Georgia, serif', size: 15 }, x: 0.04 },
+        title: { text: `Shewhart Control Chart — ${selStd} (${plotLabel})`, font: { family: 'Newsreader, Georgia, serif', size: 15 }, x: 0.04 },
         paper_bgcolor: '#ffffff',
         plot_bgcolor: '#ffffff',
         margin: { l: 55, r: 25, t: 40, b: 55 },
         xaxis: { showgrid: true, gridcolor: '#f0ede6', tickfont: { family: 'IBM Plex Mono, monospace', size: 10 } },
-        yaxis: { title: `${filtered[0].el1Label} (‰)`, showgrid: true, gridcolor: '#f0ede6', tickfont: { family: 'IBM Plex Mono, monospace', size: 10 } },
+        yaxis: { title: `${plotLabel} (‰)`, showgrid: true, gridcolor: '#f0ede6', tickfont: { family: 'IBM Plex Mono, monospace', size: 10 } },
         showlegend: true,
         legend: { orientation: 'h', y: -0.3, font: { size: 10 } }
       }, { responsive: true, displayModeBar: false });
     }
 
     tbody.innerHTML = filtered.slice().reverse().map(l => {
-      const el2Cell = (l.mean2 !== null && l.mean2 !== undefined && !isNaN(Number(l.mean2)))
-        ? `${Number(l.mean2).toFixed(3)} ± ${(Number(l.sd2) || 0).toFixed(3)}`
+      const has2 = l.mean2 !== null && l.mean2 !== undefined && !isNaN(Number(l.mean2));
+      const el2Cell = has2 ? `${Number(l.mean2).toFixed(3)} ± ${(Number(l.sd2) || 0).toFixed(3)}` : '-';
+      const bias2Cell = (has2 && l.bias2 !== null && l.bias2 !== undefined && !isNaN(Number(l.bias2)))
+        ? `${Number(l.bias2) >= 0 ? '+' : ''}${Number(l.bias2).toFixed(3)}`
         : '-';
       return `
         <tr class="hover:bg-stone-50 font-mono text-[11px]">
@@ -376,6 +424,7 @@
           <td class="p-2 text-right">${Number(l.mean1).toFixed(3)} ± ${(Number(l.sd1) || 0).toFixed(3)}</td>
           <td class="p-2 text-right ${Math.abs(Number(l.bias1)) > 0.08 ? 'text-amber-700 font-bold' : 'text-emerald-700'}">${Number(l.bias1) >= 0 ? '+' : ''}${Number(l.bias1).toFixed(3)}</td>
           <td class="p-2 text-right">${el2Cell}</td>
+          <td class="p-2 text-right ${has2 && Math.abs(Number(l.bias2)) > 0.12 ? 'text-amber-700 font-bold' : 'text-emerald-700'}">${bias2Cell}</td>
           <td class="p-2 text-center"><span class="px-1.5 py-0.5 text-[10px] font-bold ${l.status === 'PASS' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${l.status}</span></td>
           <td class="p-2 font-sans text-stone-600">${l.memo || '-'}</td>
           <td class="p-2 text-center"><button type="button" data-del-qc="${l.id}" class="text-rose-600 hover:underline cursor-pointer">Del</button></td>
