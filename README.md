@@ -1,44 +1,68 @@
 # IsoCalib
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23239186.svg)](https://doi.org/10.5281/zenodo.23239186)
+**A Zero-Server Web Platform for Stable Isotope Calibration, Sequence Drift Correction, Elemental Quantification, and Uncertainty Propagation**
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24296623.svg)](https://doi.org/10.5281/zenodo.24296623)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![Version](https://img.shields.io/badge/Version-v1.5.0-111827.svg)](https://zinidsy-spec.github.io/Stable-isocalib/)
 
-> **Language**: [English](#-call-for-feedback--practical-insights-from-researchers--technicians) | [한국어 (Korean)](#-연구자--분석-실무진-피드백-요청-feedback--suggestions)
-
----
-
-## 💬 Call for Feedback & Practical Insights from Researchers & Technicians
-
-**IsoCalib** is an open-source initiative engineered to overcome the limitations, formula errors, and time inefficiencies associated with traditional spreadsheet macros in stable isotope geochemistry data reduction.
-
-Insights from researchers and lab technicians operating various analytical setups (e.g., Kiel Device, GasBench II, EA-IRMS, TC/EA, and CRDS analyzers) are vital to making this platform more robust, transparent, and universally applicable.
-
-### 💡 All Feedback and Suggestions Are Welcome!
-Formal bug reports are not required—everyday lab experiences, minor workflow friction, and feature ideas are equally appreciated:
-- **Laboratory Workflow Adaptations**: "Our laboratory handles nitrate/water analysis using a specific interface, but the input structure requires adaptation."
-- **Standard Reference Materials**: "We frequently calibrate against specific IAEA/USGS or in-house standards that would be helpful as built-in presets."
-- **Data Import & Export Ergonomics**: "Pasting raw sequence exports from instrument software (e.g., Isodat, IonVantage, IsoPrime) presents formatting difficulties."
-- **Benchmarking & User Experiences**: "Validation against our historical reduction spreadsheets showed consistent results / streamlined our run processing."
-
-### 📝 How to Share Feedback
-1. Navigate to the repository's **[Issues]** tab $\rightarrow$ click **[New Issue]** $\rightarrow$ select the feedback template to submit your thoughts.
-2. If you do not have a GitHub account, feedback and inquiries are also welcome via email: `[zinidsy@gmail.com]`
+* **Live Application:** https://zinidsy-spec.github.io/Stable-isocalib/
+* **Bilingual SOP Manual:** https://zinidsy-spec.github.io/Stable-isocalib/manual.html
+* **Source Repository:** https://github.com/zinidsy-spec/Stable-isocalib
 
 ---
 
-## 💬 연구자 & 분석 실무진 피드백 요청 (Feedback & Suggestions)
+## Overview
 
-**IsoCalib**은 안정동위원소 지화학 분석 현장에서 겪는 엑셀 매크로의 한계와 정산 시간 낭비를 줄이기 위해 만들어진 오픈소스 프로젝트입니다.
+**IsoCalib** is an open-source, client-side data reduction and quality control (QC) platform engineered for stable isotope geochemistry laboratories operating **Kiel IV**, **GasBench II**, **EA-IRMS**, and **CRDS** systems. Built on a strict **Zero-Server** architecture, all calculations execute 100% locally within the user's browser memory—guaranteeing total privacy for unpublished analytical datasets while producing peer-review-grade statistical diagnostics.
 
-실제 실험실에서 다양한 기기(Kiel, GasBench, EA-IRMS, TC/EA, CRDS 등)와 시료를 다루시는 연구자 및 테크니션 분들의 피드백이 플랫폼을 더 실용적으로 발전시키는 가장 큰 원동력입니다.
+---
 
-### 💡 어떤 의견이든 환영합니다!
-거창한 버그 리포트가 아니어도 좋습니다. 실무에서 느끼신 사소한 불편함이나 아이디어를 편하게 들려주세요:
-- **실험실 환경별 분석 워크플로우**: "우리 랩은 질소/산소를 이런 방식으로 측정하는데 포맷이 맞지 않아요."
-- **필요한 표준물질 추가 요청**: "자주 쓰는 IAEA/USGS 표준물질 기본 목록에 특정 표준이 추가되면 좋겠어요."
-- **데이터 입력/출력 편의성**: "엑셀이나 기기 원시 파일(Isodat, IsoPrime 등)에서 복사해 올 때 이런 점이 불편해요."
-- **단순 사용 후기**: "실험실에서 탄산염/물 분석 정산에 써봤는데 편했습니다 / 계산값 검증 결과 잘 맞습니다."
+## Key Features (v1.5.0)
 
-### 📝 피드백 남기는 방법
-1. 상단 **[Issues]** 탭 클릭 $\rightarrow$ **[New Issue]** 버튼 클릭 후 한국어로 자유롭게 작성
-2. 깃허브 계정이 없거나 부담스러우실 경우, 이메일로 편하게 보내주셔도 좋습니다: `[zinidsy@gmail.com]`
+1. **York–Ludwig Weighted Least Squares (WLS) & MSWD Diagnostics**
+   - Supports 2-point and multi-point (3+ anchor standards) inverse-variance weighted regression ($w_i = 1/\sigma_i^2$) with reduced chi-squared ($\text{MSWD} = \chi^2/\nu$) fit evaluation.
+   - Real-time oxygen scale switching between **VPDB** and **VSMOW**.
+
+2. **JCGM GUM First-Order Gaussian Error Propagation**
+   - Propagates run-level internal repeatability ($\sigma_{\text{raw}}$) alongside WLS regression slope and intercept standard errors ($\text{SE}_a, \text{SE}_b$) per **JCGM 100:2008 (GUM)**.
+
+3. **EA-IRMS Blank Subtraction, Peak Area Linearity & `%C/%N` Quantification**
+   - Sequential 4-stage preprocessing: capsule blank mass-balance subtraction (`BLANK`, `BLK`, `TIN`) $\rightarrow$ peak-area size linearity normalization (`Auto-Fit` or `Manual` slope in $\text{‰/Vs}$) $\rightarrow$ sequence drift correction (`Linear` or `Anchor Bracketing`) $\rightarrow$ WLS scale calibration.
+   - Computes instrument Response Factors ($RF$) from certified standards to derive sample `%C`, `%N`, and molar `Atomic C/N` ratios.
+
+4. **`.isocalib` Session Snapshots & Outlier Audit Trail (`session-audit.js`)**
+   - Serializes instrument presets, anchor standards, preprocessing settings, sequence rows, outlier checkboxes (`Use ✓`), and clickable reason badges (`[Note]`) into portable `.isocalib` JSON project files.
+   - Exports exclusion notes directly to the `Audit_Note` column in Excel reports.
+
+5. **Water Isotope Hydrology Diagnostics (`water-hydrology.js`)**
+   - Automatically calculates Deuterium excess ($d = \delta\text{D} - 8 \cdot \delta^{18}\text{O}$) and GUM combined standard uncertainties for `HO` dual water systems.
+   - Plots unknown water samples against the **Global Meteoric Water Line** ($\text{GMWL}: \delta\text{D} = 8\delta^{18}\text{O} + 10$) alongside **Local Meteoric Water Line (LMWL)** OLS regression parameters (slope, intercept, $R^2$).
+
+6. **Long-Term Laboratory QC Shewhart Control Chart (`qc-tracker.js`)**
+   - Logs longitudinal in-house QC standard runs (`KDO`, `B2151`, `USGS45`, etc.) tagged by instrument/line (`MAT253-Kiel`, `MAT253-GasBench`, `DeltaQ-EA`, `CRDS-Water`) into persistent local storage.
+   - Visualizes Shewhart control charts with certified reference lines, $\pm 2\sigma$ warning limits, $\pm 3\sigma$ action limits, and JSON backup/restore.
+
+7. **Quality Protection Guards & Publication Exports**
+   - Real-time `Raw SD Limit` highlighting (`▲ Raw SD`) and one-click `Anchor Auto-Exclude` protection.
+   - Exports multi-sheet `.xlsx` workbooks (`Grouped_Summary`, `Sequence_Runs`, and `Figures_and_QC` with embedded high-resolution PNG plots) and vector `.svg` figures.
+
+---
+
+## Modular Architecture
+
+```text
+Stable-isocalib/
+├── index.html            # Main editorial web interface & MathJax equation layout
+├── manual.html           # Standalone printable bilingual (KO/EN) SOP manual
+├── style.css             # Warm linen & crisp stone editorial stylesheet
+├── presets.js            # 10 isotope system presets, QC thresholds & i18n dictionary
+├── changelog.js          # Dedicated permanent version history (v1.0.0 – v1.5.0)
+├── math-core.js          # WLS regression, MSWD, drift, linearity & GUM error engine
+├── plot-export.js        # Plotly interactive figures & ExcelJS report generator
+├── app-ui.js             # Interactive spreadsheet grid, clipboard & state controller
+├── session-audit.js      # .isocalib session save/restore & outlier audit trail
+├── qc-tracker.js         # Long-term Shewhart QC control chart dashboard
+├── water-hydrology.js    # Water d-excess calculation & GMWL/LMWL diagnostics
+├── CITATION.cff          # GitHub native academic citation metadata
+└── LICENSE               # GNU General Public License v3.0 (GPL-3.0)
