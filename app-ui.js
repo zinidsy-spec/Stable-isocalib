@@ -1,4 +1,4 @@
-/* app-ui.js - IsoCalib v1.5.1 Complete UI, Calculation Pipeline, QC Engine & Qtegra Smart Paste */
+/* app-ui.js - IsoCalib v1.5.3 Complete UI, Calculation Pipeline, Auto-Migrating Preset Manager & Qtegra Flexible Matcher */
 
 let currentMode = 'CO';
 let areaMode = 'off';
@@ -6,6 +6,15 @@ let currentLang = localStorage.getItem('isocalib_lang') || 'ko';
 let sequenceExportData = [];
 let groupedSummaryData = [];
 let lastQcSummaryReport = null;
+
+const USER_PRESET_KEY = 'isocalib_user_presets_v1';
+const LEGACY_PRESET_KEYS = [
+  'isocalib_custom_presets',
+  'isocalib_presets',
+  'custom_presets',
+  'isocalib_saved_presets',
+  'user_presets'
+];
 
 function isAreaActive() {
   return areaMode !== 'off';
@@ -19,6 +28,24 @@ function getElementUnit(elIdx) {
     return `‰ ${scale}`;
   }
   return preset.elements[elIdx].unit;
+}
+
+// Qtegra 접두사("2: ", "14: ") 및 하이픈/공백 차이를 무시하는 표준물질 ID 매칭 함수
+function normalizeStdToken(str) {
+  if (!str) return '';
+  return str
+    .toString()
+    .trim()
+    .replace(/^\d+\s*[:.)\-]\s*/, '')
+    .replace(/[-_\s]+/g, '')
+    .toLowerCase();
+}
+
+function isMatchingStandard(rowId, stdName) {
+  const normRow = normalizeStdToken(rowId);
+  const normStd = normalizeStdToken(stdName);
+  if (!normRow || !normStd) return false;
+  return normRow.startsWith(normStd);
 }
 
 // 1. 한/영 언어 전환
@@ -51,7 +78,149 @@ function setLang(lang) {
   }
 }
 
-// 2. 분석 체계 / Area 모드 변경 시 카드 & 그리드 초기화
+// 2. 기존 브라우저 localStorage 내 과거 프리셋 자동 복원 및 관리
+function migrateLegacyPresetsIfNeeded() {
+  let currentMap = {};
+  try {
+    currentMap = JSON.parse(localStorage.getItem(USER_PRESET_KEY) || '{}');
+  } catch (e) {
+    currentMap = {};
+  }
+
+  let migrated = false;
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || k === USER_PRESET_KEY || k === 'isocalib_longterm_qc_logs_v1' || k === 'isocalib_lang') continue;
+    if (LEGACY_PRESET_KEYS.includes(k) || k.toLowerCase().includes('preset')) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k));
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          Object.keys(parsed).forEach(pName => {
+            if (!currentMap[pName] && parsed[pName]) {
+              currentMap[pName] = parsed[pName];
+              migrated = true;
+            }
+          });
+        }
+      } catch (e) {
+        // ignore non-JSON keys
+      }
+    }
+  }
+
+  if (migrated) {
+    localStorage.setItem(USER_PRESET_KEY, JSON.stringify(currentMap));
+  }
+  return currentMap;
+}
+
+function loadUserPresetsMap() {
+  return migrateLegacyPresetsIfNeeded();
+}
+
+function refreshUserPresetsDropdown() {
+  const sel = document.getElementById('user-presets-select');
+  if (!sel) return;
+  const map = loadUserPresetsMap();
+  const isEn = currentLang === 'en';
+  sel.innerHTML = `<option value="">${isEn ? '-- Default Presets --' : '-- 기본 프리셋 선택 --'}</option>`;
+  Object.keys(map).forEach(name => {
+    const modeTag = map[name].mode || map[name].system || 'CO';
+    sel.insertAdjacentHTML('beforeend', `<option value="${name}">${name} (${modeTag})</option>`);
+  });
+}
+
+function saveCurrentUserPreset() {
+  const nameInp = document.getElementById('preset-save-name');
+  const name = nameInp?.value.trim();
+  const isEn = currentLang === 'en';
+  if (!name) {
+    alert(isEn ? 'Enter a preset name first.' : '저장할 프리셋 이름을 입력해 주세요.');
+    return;
+  }
+  const anchors = [];
+  document.querySelectorAll('#std-input-container [data-role^="anchor-"]').forEach(card => {
+    const inps = card.querySelectorAll('input');
+    anchors.push({
+      name: inps[0]?.value.trim() || '',
+      v1: parseFloat(inps[1]?.value),
+      v2: parseFloat(inps[2]?.value),
+      wt1: parseFloat(inps[3]?.value),
+      wt2: parseFloat(inps[4]?.value)
+    });
+  });
+  const qcCard = document.querySelector('#std-input-container [data-role="qc"]');
+  let qcStd = null;
+  if (qcCard) {
+    const inps = qcCard.querySelectorAll('input');
+    qcStd = {
+      name: inps[0]?.value.trim() || '',
+      v1: parseFloat(inps[1]?.value),
+      v2: parseFloat(inps[2]?.value),
+      wt1: parseFloat(inps[3]?.value),
+      wt2: parseFloat(inps[4]?.value)
+    };
+  }
+  const map = loadUserPresetsMap();
+  map[name] = { mode: currentMode, anchors, qcStd };
+  localStorage.setItem(USER_PRESET_KEY, JSON.stringify(map));
+  if (nameInp) nameInp.value = '';
+  refreshUserPresetsDropdown();
+  const sel = document.getElementById('user-presets-select');
+  if (sel) sel.value = name;
+}
+
+function applySelectedUserPreset() {
+  const sel = document.getElementById('user-presets-select');
+  const name = sel?.value;
+  if (!name) return;
+  const map = loadUserPresetsMap();
+  const item = map[name];
+  if (!item) return;
+
+  const targetMode = item.mode || item.system || currentMode;
+  if (targetMode && targetMode !== currentMode) {
+    currentMode = targetMode;
+    const sysSel = document.getElementById('isotope-preset');
+    if (sysSel) sysSel.value = currentMode;
+    updateUIForSystem();
+  }
+
+  const preset = PRESETS[currentMode];
+  const container = document.getElementById('std-input-container');
+  const driftSel = document.getElementById('drift-anchor-select');
+  if (!preset || !container) return;
+
+  const isDual = preset.elements.length === 2;
+  const l1 = preset.elements[0].label;
+  const l2 = isDual ? preset.elements[1].label : '';
+
+  container.innerHTML = '';
+  if (driftSel) driftSel.innerHTML = '';
+
+  const anchorList = item.anchors || item.stds || [];
+  anchorList.forEach((std, i) => {
+    container.insertAdjacentHTML('beforeend', createCardHTML(i + 1, std.name, l1, l2, std.v1, std.v2, false, std.wt1, std.wt2));
+    if (driftSel) driftSel.insertAdjacentHTML('beforeend', `<option value="${i}">Anchor ${String(i + 1).padStart(2, '0')} (${std.name})</option>`);
+  });
+
+  const qcData = item.qcStd || item.qc;
+  if (qcData) {
+    container.insertAdjacentHTML('beforeend', createCardHTML('QC', qcData.name, l1, l2, qcData.v1, qcData.v2, true, qcData.wt1, qcData.wt2));
+  }
+}
+
+function deleteSelectedUserPreset() {
+  const sel = document.getElementById('user-presets-select');
+  const name = sel?.value;
+  if (!name) return;
+  const map = loadUserPresetsMap();
+  delete map[name];
+  localStorage.setItem(USER_PRESET_KEY, JSON.stringify(map));
+  refreshUserPresetsDropdown();
+}
+
+// 3. 분석 체계 / Area 모드 변경 시 카드 & 그리드 초기화
 function updateUIForSystem() {
   if (typeof PRESETS === 'undefined' || !PRESETS[currentMode]) return;
   const preset = PRESETS[currentMode];
@@ -175,7 +344,7 @@ function createCardHTML(idx, name, l1, l2, v1, v2, isQc, wt1, wt2) {
   `;
 }
 
-// 3. 스프레드시트 그리드 (세로 열 선 포함)
+// 4. 스프레드시트 그리드
 function buildGridHead(preset) {
   const thead = document.getElementById('grid-head');
   if (!thead) return;
@@ -251,7 +420,7 @@ function updateRowNumbers() {
   if (countEl) countEl.textContent = `${tbody.children.length} rows`;
 }
 
-// 4. Qtegra / Isodat 스마트 붙여넣기 필터 (Unknown 등 Type 열 자동 제거)
+// 5. Qtegra / Isodat 스마트 붙여넣기 필터
 function setupQtegraSmartPaste() {
   const gridBody = document.getElementById('grid-body');
   if (!gridBody) return;
@@ -306,7 +475,7 @@ function setupQtegraSmartPaste() {
   });
 }
 
-// 5. 핵심 검량 및 QC 연산 엔진 실행
+// 6. 핵심 검량 및 QC 연산 엔진 실행
 function runCalibration() {
   try {
     const preset = PRESETS[currentMode];
@@ -318,7 +487,6 @@ function runCalibration() {
     const rawSdLimit = parseFloat(document.getElementById('raw-sd-limit')?.value) || 0.100;
     const oScale = document.getElementById('oxygen-scale-select')?.value || 'VPDB';
 
-    // 표준물질 카드 읽기
     const anchors = [];
     document.querySelectorAll('#std-input-container [data-role^="anchor-"]').forEach(card => {
       const inps = card.querySelectorAll('input');
@@ -340,7 +508,6 @@ function runCalibration() {
       if (name && !isNaN(v1)) qcStd = { name, v1, v2 };
     }
 
-    // 시퀀스 행 파싱 및 Raw SD 하이라이트
     const rawRows = [];
     let rawSdExceedCount = 0;
 
@@ -385,7 +552,6 @@ function runCalibration() {
       return;
     }
 
-    // 1단계: 블랭크 차감
     const activeBlanks = rawRows.filter(r => r.use && r.isBlank);
     const meanOf = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
     const blkArea1 = meanOf(activeBlanks.map(b => b.area1).filter(v => !isNaN(v)));
@@ -399,17 +565,15 @@ function runCalibration() {
       r.pre2 = (isDual && useBlank && !r.isBlank) ? computeBlankSubtractedDelta(r.area2, r.raw2, blkArea2, blkDelta2) : r.raw2;
     });
 
-    // 2단계: 피크 면적 선형성 보정
     const useLin = ['linearity', 'blank_lin'].includes(areaMode);
     const monitorIdx = parseInt(document.getElementById('drift-anchor-select')?.value || '0', 10);
     const monitorAnchor = anchors[monitorIdx] || anchors[0];
-    const matchAnchor = (id, ancName) => id.toLowerCase().startsWith(ancName.toLowerCase());
 
     let k1 = 0, k2 = 0, refArea1 = 0, refArea2 = 0;
     let linDiag1 = null, linDiag2 = null;
 
     if (useLin && monitorAnchor) {
-      const monRuns = rawRows.filter(r => r.use && !r.isBlank && matchAnchor(r.id, monitorAnchor.name));
+      const monRuns = rawRows.filter(r => r.use && !r.isBlank && isMatchingStandard(r.id, monitorAnchor.name));
       refArea1 = meanOf(monRuns.map(r => r.area1).filter(v => !isNaN(v)));
       refArea2 = meanOf(monRuns.map(r => r.area2).filter(v => !isNaN(v)));
 
@@ -436,12 +600,11 @@ function runCalibration() {
       });
     }
 
-    // 3단계: 시간 표류(Drift) 보정
     const driftMode = document.getElementById('drift-mode')?.value || 'none';
     let driftDiag1 = null, driftDiag2 = null;
 
     if (driftMode !== 'none' && monitorAnchor) {
-      const monRuns = rawRows.filter(r => r.use && !r.isBlank && matchAnchor(r.id, monitorAnchor.name));
+      const monRuns = rawRows.filter(r => r.use && !r.isBlank && isMatchingStandard(r.id, monitorAnchor.name));
       const maxRun = rawRows[rawRows.length - 1].runNumber;
       if (monRuns.length >= 2) {
         if (driftMode === 'linear') {
@@ -470,14 +633,15 @@ function runCalibration() {
       }
     }
 
-    // 4단계: WLS 회귀선 적합
     const wlsPts1 = { x: [], y: [], sd: [], names: [] };
     const wlsPts2 = { x: [], y: [], sd: [], names: [] };
+    const noisyAnchorRows = [];
 
     rawRows.forEach(r => {
       if (!r.use || r.isBlank) return;
-      const anc = anchors.find(a => matchAnchor(r.id, a.name));
+      const anc = anchors.find(a => isMatchingStandard(r.id, a.name));
       if (anc) {
+        if (r.flag1 || r.flag2) noisyAnchorRows.push(r);
         if (!isNaN(r.pre1)) {
           wlsPts1.x.push(r.pre1);
           wlsPts1.y.push(anc.v1);
@@ -502,13 +666,12 @@ function runCalibration() {
     const reg1 = calcWLS(wlsPts1.x, wlsPts1.y, wlsPts1.sd);
     const reg2 = isDual ? calcWLS(wlsPts2.x, wlsPts2.y, wlsPts2.sd) : null;
 
-    // 응답 계수(RF) 산출 (%C, %N용)
     let rf1 = null, rf2 = null;
     if (hasArea) {
       const rfList1 = [], rfList2 = [];
       rawRows.forEach(r => {
         if (!r.use || r.isBlank || !r.weight || r.weight <= 0) return;
-        const anc = anchors.find(a => matchAnchor(r.id, a.name));
+        const anc = anchors.find(a => isMatchingStandard(r.id, a.name));
         if (anc) {
           if (anc.wt1 > 0 && r.area1 > 0) rfList1.push(r.area1 / (r.weight * (anc.wt1 / 100)));
           if (isDual && anc.wt2 > 0 && r.area2 > 0) rfList2.push(r.area2 / (r.weight * (anc.wt2 / 100)));
@@ -518,7 +681,6 @@ function runCalibration() {
       if (rfList2.length) rf2 = meanOf(rfList2);
     }
 
-    // 최종 보정값 및 plot-export.js 호환 데이터 생성
     sequenceExportData = rawRows.map(r => {
       const cal1 = !isNaN(r.pre1) ? (reg1.slope * r.pre1 + reg1.intercept) : null;
       const propSd1 = cal1 !== null ? computeCombinedUncertainty(r.sd1 || 0.03, reg1.slope, reg1.seSlope, reg1.seIntercept, r.pre1) : null;
@@ -549,9 +711,8 @@ function runCalibration() {
 
     renderRegressionCards(preset, reg1, reg2);
     renderResultTables(preset, sequenceExportData);
-    renderQcBanner(preset, qcStd, sequenceExportData, rawSdExceedCount, oScale);
+    renderQcBanner(preset, qcStd, sequenceExportData, rawSdExceedCount, oScale, noisyAnchorRows, wlsPts1.x.length);
 
-    // plot-export.js 함수 호출
     if (typeof drawPlot === 'function') {
       drawPlot('plot-1', `${preset.elements[0].label} Calibration Fit`, wlsPts1, reg1, `Raw ${preset.elements[0].label} (‰)`, `Certified (${getElementUnit(0)})`);
       const p2Box = document.getElementById('plot-2-box');
@@ -587,7 +748,7 @@ function runCalibration() {
   }
 }
 
-// 6. 회귀 통계 카드 렌더링
+// 7. 회귀 통계 카드 렌더링
 function renderRegressionCards(preset, reg1, reg2) {
   const container = document.getElementById('param-cards-container');
   if (!container) return;
@@ -615,7 +776,7 @@ function renderRegressionCards(preset, reg1, reg2) {
   container.innerHTML = makeCard(preset.elements[0], reg1, 0) + (reg2 ? makeCard(preset.elements[1], reg2, 1) : '');
 }
 
-// 7. 결과 테이블 및 그룹 요약 렌더링
+// 8. 결과 테이블 및 그룹 요약 렌더링
 function renderResultTables(preset, rows) {
   const isDual = preset.elements.length === 2;
   const hasArea = isAreaActive();
@@ -656,10 +817,10 @@ function renderResultTables(preset, rows) {
     }).join('');
   }
 
-  // 인접 동일 시료 그룹 요약
   const groups = [];
   rows.filter(r => r.status === 'Active').forEach(r => {
-    const base = extractBaseId(r.id);
+    const cleanId = r.id.replace(/^\d+\s*[:.)\-]\s*/, '');
+    const base = extractBaseId(cleanId);
     const last = groups[groups.length - 1];
     if (last && last.baseId === base) last.items.push(r);
     else groups.push({ baseId: base, items: [r] });
@@ -718,20 +879,35 @@ function renderResultTables(preset, rows) {
   }
 }
 
-// 8. QC 배너 렌더링
-function renderQcBanner(preset, qcStd, rows, rawSdExceedCount, oScale) {
+// 9. QC 배너 및 앵커 정밀도 경고 렌더링
+function renderQcBanner(preset, qcStd, rows, rawSdExceedCount, oScale, noisyAnchorRows, totalActiveAnchors) {
   const banner = document.getElementById('qc-summary-banner');
   if (!banner) return;
   banner.classList.remove('hidden');
 
   const isDual = preset.elements.length === 2;
-  const qcRuns = qcStd ? rows.filter(r => r.status === 'Active' && r.id.toLowerCase().startsWith(qcStd.name.toLowerCase())) : [];
+  const qcRuns = qcStd ? rows.filter(r => r.status === 'Active' && isMatchingStandard(r.id, qcStd.name)) : [];
+
+  let anchorAlertHtml = '';
+  if (noisyAnchorRows && noisyAnchorRows.length > 0) {
+    const canAutoExclude = totalActiveAnchors - noisyAnchorRows.length >= 2;
+    anchorAlertHtml = `
+      <div class="p-3 bg-rose-50 border border-rose-300 text-rose-900 font-mono text-xs flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <strong>⚠️ 앵커 표준물질 정밀도 초과 (${noisyAnchorRows.map(r => r.id).join(', ')}):</strong>
+          검량선 회귀에 사용된 앵커 런의 Raw 1σ SD가 허용 기준을 초과했습니다.
+        </div>
+        ${canAutoExclude ? `<button id="btn-auto-exclude-noisy-anchors" type="button" class="px-2.5 py-1 bg-rose-800 hover:bg-rose-900 text-white font-semibold cursor-pointer">불안정 앵커 자동 제외 후 재계산</button>` : ''}
+      </div>
+    `;
+  }
 
   if (!qcStd || qcRuns.length === 0) {
     banner.className = 'p-4 border border-stone-300 bg-stone-50 space-y-2 text-xs font-mono';
-    banner.innerHTML = `<div>QC 표준물질(${qcStd?.name || 'N/A'}) 런이 시퀀스에 포함되지 않았습니다.</div>`;
+    banner.innerHTML = `${anchorAlertHtml}<div>QC 표준물질(${qcStd?.name || 'N/A'}) 런이 시퀀스에 포함되지 않았습니다.</div>`;
     lastQcSummaryReport = null;
     window.lastQcSummaryReport = null;
+    bindAnchorAutoExclude(noisyAnchorRows);
     return;
   }
 
@@ -774,6 +950,7 @@ function renderQcBanner(preset, qcStd, rows, rawSdExceedCount, oScale) {
 
   banner.className = `p-4 border ${overallPass ? 'border-emerald-400 bg-emerald-50/40' : 'border-amber-400 bg-amber-50/40'} space-y-3 text-xs`;
   banner.innerHTML = `
+    ${anchorAlertHtml}
     <div class="flex flex-wrap justify-between items-center gap-2 font-mono">
       <div class="flex items-center space-x-2">
         <span class="px-2 py-0.5 font-bold text-white ${overallPass ? 'bg-emerald-700' : 'bg-amber-700'}">
@@ -803,9 +980,26 @@ function renderQcBanner(preset, qcStd, rows, rawSdExceedCount, oScale) {
       </div>` : ''}
     </div>
   `;
+  bindAnchorAutoExclude(noisyAnchorRows);
 }
 
-// 9. 그리드 초기화·삭제·데모·컨텍스트 메뉴
+function bindAnchorAutoExclude(noisyAnchorRows) {
+  const btn = document.getElementById('btn-auto-exclude-noisy-anchors');
+  if (!btn || !noisyAnchorRows) return;
+  btn.addEventListener('click', () => {
+    const trs = document.querySelectorAll('#grid-body tr');
+    noisyAnchorRows.forEach(r => {
+      const chk = trs[r.rowIdx]?.querySelector('input[type="checkbox"]');
+      if (chk && chk.checked) {
+        chk.checked = false;
+        chk.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    runCalibration();
+  });
+}
+
+// 10. 그리드 초기화·삭제·데모·컨텍스트 메뉴
 function clearGrid() {
   const tbody = document.getElementById('grid-body');
   if (!tbody) return;
@@ -922,6 +1116,10 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-demo')?.addEventListener('click', () => { loadDemoData(); runCalibration(); });
   document.getElementById('btn-calc')?.addEventListener('click', runCalibration);
 
+  document.getElementById('btn-save-preset')?.addEventListener('click', saveCurrentUserPreset);
+  document.getElementById('btn-load-preset')?.addEventListener('click', applySelectedUserPreset);
+  document.getElementById('btn-delete-preset')?.addEventListener('click', deleteSelectedUserPreset);
+
   document.getElementById('tab-btn-sequence')?.addEventListener('click', () => {
     document.getElementById('tab-content-sequence')?.classList.remove('hidden');
     document.getElementById('tab-content-grouped')?.classList.add('hidden');
@@ -950,6 +1148,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   setupContextMenu();
   setupQtegraSmartPaste();
+  refreshUserPresetsDropdown();
   setLang(currentLang);
   updateUIForSystem();
   loadDemoData();
