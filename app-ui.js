@@ -1,4 +1,4 @@
-/* app-ui.js - IsoCalib v1.5.8 Complete UI, Calculation Pipeline, Bilingual Dynamic Renderer & Qtegra Flexible Matcher */
+/* app-ui.js - IsoCalib v1.5.9 Complete UI, Calculation Pipeline, Bilingual Dynamic Renderer, Qtegra Matcher & Always-On Drift Monitor */
 
 let currentMode = 'CO';
 let areaMode = 'off';
@@ -66,7 +66,6 @@ function setLang(lang, rerender = true) {
     });
   }
 
-  // 동적 주입 버튼(세션 불러오기/저장 등) 다국어 보정
   const btnLoadSess = document.getElementById('btn-load-session');
   if (btnLoadSess) btnLoadSess.textContent = isEn ? 'Load Session' : '세션 불러오기';
   const btnSaveSess = document.getElementById('btn-save-session');
@@ -87,12 +86,10 @@ function setLang(lang, rerender = true) {
 
   if (rerender && typeof PRESETS !== 'undefined' && PRESETS[currentMode]) {
     const preset = PRESETS[currentMode];
-    // 기존 입력된 표준물질 값 보존 후 카드 라벨만 언어 갱신
     const savedCards = readCurrentStandardCards();
     buildStandardCards(preset, savedCards);
     buildGridHead(preset);
 
-    // 이미 계산된 데이터가 있으면 결과 테이블·QC 배너·그래프까지 즉시 새 언어로 재렌더링
     if (sequenceExportData && sequenceExportData.length > 0) {
       runCalibration(true);
     }
@@ -631,14 +628,21 @@ function runCalibration(silent = false) {
       });
     }
 
+    // 3단계: 드리프트 모니터링 및 보정 ('none'일 때도 그래프는 표시하되 데이터 보정은 미적용)
     const driftMode = document.getElementById('drift-mode')?.value || 'none';
     let driftDiag1 = null, driftDiag2 = null;
 
-    if (driftMode !== 'none' && monitorAnchor) {
+    if (monitorAnchor) {
       const monRuns = rawRows.filter(r => r.use && !r.isBlank && isMatchingStandard(r.id, monitorAnchor.name));
       const maxRun = rawRows[rawRows.length - 1].runNumber;
+
       if (monRuns.length >= 2) {
-        if (driftMode === 'linear') {
+        if (driftMode === 'none') {
+          driftDiag1 = { type: 'drift', seqArr: monRuns.map(r => r.runNumber), valArr: monRuns.map(r => r.pre1), name: monitorAnchor.name, mode: 'none', slope: 0, anchorRuns: null, maxRun };
+          if (isDual) {
+            driftDiag2 = { type: 'drift', seqArr: monRuns.map(r => r.runNumber), valArr: monRuns.map(r => r.pre2), name: monitorAnchor.name, mode: 'none', slope: 0, anchorRuns: null, maxRun };
+          }
+        } else if (driftMode === 'linear') {
           const dOls1 = calcOLS(monRuns.map(r => r.runNumber), monRuns.map(r => r.pre1));
           const base1 = dOls1.slope * monRuns[0].runNumber + dOls1.intercept;
           driftDiag1 = { type: 'drift', seqArr: monRuns.map(r => r.runNumber), valArr: monRuns.map(r => r.pre1), name: monitorAnchor.name, mode: 'linear', slope: dOls1.slope, anchorRuns: null, maxRun };
@@ -770,8 +774,8 @@ function runCalibration(silent = false) {
       }
     };
 
-    renderDiagBox('plot-drift-box-1', 'plot-drift-1', driftDiag1 || linDiag1, preset.elements[0].label);
-    renderDiagBox('plot-drift-box-2', 'plot-drift-2', driftDiag2 || linDiag2, preset.elements[1]?.label || '');
+    renderDiagBox('plot-drift-box-1', 'plot-drift-1', (driftMode !== 'none' || !linDiag1) ? driftDiag1 : linDiag1, preset.elements[0].label);
+    renderDiagBox('plot-drift-box-2', 'plot-drift-2', (driftMode !== 'none' || !linDiag2) ? driftDiag2 : linDiag2, preset.elements[1]?.label || '');
 
   } catch (err) {
     console.error('Calibration error:', err);
@@ -1152,6 +1156,12 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('manual-k-inputs')?.classList.toggle('hidden', e.target.value === 'auto');
   });
   document.getElementById('oxygen-scale-select')?.addEventListener('change', () => runCalibration());
+  document.getElementById('drift-mode')?.addEventListener('change', () => {
+    if (sequenceExportData && sequenceExportData.length > 0) runCalibration(true);
+  });
+  document.getElementById('drift-anchor-select')?.addEventListener('change', () => {
+    if (sequenceExportData && sequenceExportData.length > 0) runCalibration(true);
+  });
   document.getElementById('btn-add-anchor')?.addEventListener('click', addExtraAnchorCard);
   document.getElementById('btn-add-row')?.addEventListener('click', () => addGridRows(30));
   document.getElementById('btn-clear')?.addEventListener('click', clearGrid);
