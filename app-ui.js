@@ -1,4 +1,4 @@
-/* app-ui.js - IsoCalib v1.5.9 Complete UI, Calculation Pipeline, Bilingual Dynamic Renderer, Qtegra Matcher & Always-On Drift Monitor */
+/* app-ui.js - IsoCalib v1.6.0 Complete UI, Calculation Pipeline, Bilingual Dynamic Renderer, Qtegra Matcher & Always-On Drift Monitor */
 
 let currentMode = 'CO';
 let areaMode = 'off';
@@ -47,7 +47,7 @@ function isMatchingStandard(rowId, stdName) {
   return normRow.startsWith(normStd);
 }
 
-// 1. 한/영 언어 전환 (정적 HTML + 동적 카드·헤더·결과·그래프·세션 버튼 일괄 갱신)
+// 1. 한/영 언어 전환
 function setLang(lang, rerender = true) {
   currentLang = lang;
   window.currentLang = lang;
@@ -628,8 +628,8 @@ function runCalibration(silent = false) {
       });
     }
 
-    // 3단계: 드리프트 모니터링 및 보정 ('none'일 때도 그래프는 표시하되 데이터 보정은 미적용)
-    const driftMode = document.getElementById('drift-mode')?.value || 'none';
+    // 3단계: 드리프트 모니터링 및 보정 ('none', 'off' 등 보정 미적용 시에도 항상 앵커 추이 표시)
+    const driftMode = (document.getElementById('drift-mode')?.value || 'none').toLowerCase();
     let driftDiag1 = null, driftDiag2 = null;
 
     if (monitorAnchor) {
@@ -637,12 +637,7 @@ function runCalibration(silent = false) {
       const maxRun = rawRows[rawRows.length - 1].runNumber;
 
       if (monRuns.length >= 2) {
-        if (driftMode === 'none') {
-          driftDiag1 = { type: 'drift', seqArr: monRuns.map(r => r.runNumber), valArr: monRuns.map(r => r.pre1), name: monitorAnchor.name, mode: 'none', slope: 0, anchorRuns: null, maxRun };
-          if (isDual) {
-            driftDiag2 = { type: 'drift', seqArr: monRuns.map(r => r.runNumber), valArr: monRuns.map(r => r.pre2), name: monitorAnchor.name, mode: 'none', slope: 0, anchorRuns: null, maxRun };
-          }
-        } else if (driftMode === 'linear') {
+        if (driftMode === 'linear') {
           const dOls1 = calcOLS(monRuns.map(r => r.runNumber), monRuns.map(r => r.pre1));
           const base1 = dOls1.slope * monRuns[0].runNumber + dOls1.intercept;
           driftDiag1 = { type: 'drift', seqArr: monRuns.map(r => r.runNumber), valArr: monRuns.map(r => r.pre1), name: monitorAnchor.name, mode: 'linear', slope: dOls1.slope, anchorRuns: null, maxRun };
@@ -663,6 +658,12 @@ function runCalibration(silent = false) {
             const pts2 = monRuns.map(r => ({ idx: r.runNumber - 1, diff: r.pre2 - monRuns[0].pre2 }));
             driftDiag2 = { type: 'drift', seqArr: monRuns.map(r => r.runNumber), valArr: monRuns.map(r => r.pre2), name: monitorAnchor.name, mode: 'piecewise', slope: 0, anchorRuns: pts2, maxRun };
             rawRows.forEach(r => { r.pre2 -= getInterpolatedDriftOffset(r.runNumber - 1, pts2); });
+          }
+        } else {
+          // none / off 등 보정 미적용 상태에서도 원시 앵커 추이 그래프만 표시
+          driftDiag1 = { type: 'drift', seqArr: monRuns.map(r => r.runNumber), valArr: monRuns.map(r => r.pre1), name: monitorAnchor.name, mode: 'none', slope: 0, anchorRuns: null, maxRun };
+          if (isDual) {
+            driftDiag2 = { type: 'drift', seqArr: monRuns.map(r => r.runNumber), valArr: monRuns.map(r => r.pre2), name: monitorAnchor.name, mode: 'none', slope: 0, anchorRuns: null, maxRun };
           }
         }
       }
@@ -774,8 +775,8 @@ function runCalibration(silent = false) {
       }
     };
 
-    renderDiagBox('plot-drift-box-1', 'plot-drift-1', (driftMode !== 'none' || !linDiag1) ? driftDiag1 : linDiag1, preset.elements[0].label);
-    renderDiagBox('plot-drift-box-2', 'plot-drift-2', (driftMode !== 'none' || !linDiag2) ? driftDiag2 : linDiag2, preset.elements[1]?.label || '');
+    renderDiagBox('plot-drift-box-1', 'plot-drift-1', driftDiag1 || linDiag1, preset.elements[0].label);
+    renderDiagBox('plot-drift-box-2', 'plot-drift-2', driftDiag2 || linDiag2, preset.elements[1]?.label || '');
 
   } catch (err) {
     console.error('Calibration error:', err);
@@ -811,7 +812,7 @@ function renderRegressionCards(preset, reg1, reg2) {
   container.innerHTML = makeCard(preset.elements[0], reg1, 0) + (reg2 ? makeCard(preset.elements[1], reg2, 1) : '');
 }
 
-// 8. 결과 테이블 및 그룹 요약 렌더링 (한/영 완전 지원)
+// 8. 결과 테이블 및 그룹 요약 렌더링
 function renderResultTables(preset, rows) {
   const isEn = currentLang === 'en';
   const isDual = preset.elements.length === 2;
@@ -915,7 +916,7 @@ function renderResultTables(preset, rows) {
   }
 }
 
-// 9. QC 배너 및 앵커 정밀도 경고 렌더링 (한/영 완전 지원)
+// 9. QC 배너 및 앵커 정밀도 경고 렌더링
 function renderQcBanner(preset, qcStd, rows, rawSdExceedCount, oScale, noisyAnchorRows, totalActiveAnchors) {
   const banner = document.getElementById('qc-summary-banner');
   if (!banner) return;
