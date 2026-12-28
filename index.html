@@ -5,7 +5,7 @@
   <title>IsoCalib | Isotope Geochemistry Data Reduction & Verification</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="5leUfUP0Pldumsv4A1GGExW5MbB-HVvHlOjuUsnlYKQ" />
-  <meta name="description" content="IsoCalib: Open-source web platform for stable isotope calibration, EA-IRMS size linearity & blank correction, weight-based %C/%N quantification, multi-point WLS regression, and uncertainty propagation.">
+  <meta name="description" content="IsoCalib: Open-source web platform for stable isotope calibration, EA-IRMS size linearity & blank subtraction, sample weight-based elemental %C, %N & atomic C/N quantification, multi-point WLS regression, and GUM uncertainty propagation.">
 
   <!-- IsoCalib Custom Academic Favicon (Mass Spec Dual Peaks) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23111827'/><path d='M6 24 L10 24 L14 8 L18 24 L21 24 L23 15 L25 24 L26 24' fill='none' stroke='%2338bdf8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/><circle cx='14' cy='8' r='2' fill='%23fbfaf8'/><circle cx='23' cy='15' r='1.6' fill='%23fbfaf8'/></svg>">
@@ -83,9 +83,9 @@
                 </button>
                 <button id="btn-open-changelog" class="w-full text-left px-3.5 py-1.5 hover:bg-stone-50 transition cursor-pointer flex justify-between items-center" data-i18n="nav_changelog">
                   <span>Changelog</span>
-                  <span class="font-mono text-[10px] text-stone-400">v1.5.0</span>
+                  <span class="font-mono text-[10px] text-stone-400">v1.6.0</span>
                 </button>
-                <button id="btn-open-qc-tracker" class="w-full text-left px-3.5 py-1.5 hover:bg-stone-50 transition cursor-pointer flex justify-between items-center">
+                <button id="btn-open-qc-tracker" class="w-full text-left px-3.5 py-1.5 hover:bg-stone-50 transition cursor-pointer flex justify-between items-center" data-i18n="nav_qc_tracker">
                   <span>Long-Term QC Chart</span>
                   <span class="font-mono text-[10px] text-emerald-700">QC DB</span>
                 </button>
@@ -137,13 +137,13 @@
       <div class="max-w-2xl space-y-2">
         <div class="flex items-center space-x-2">
           <p class="text-xs font-bold uppercase tracking-widest text-stone-500 font-mono" data-i18n="hero_badge">Precision Data Reduction & QC Protocol</p>
-          <span class="px-1.5 py-0.5 bg-stone-200 text-stone-800 rounded font-mono text-[10px] font-bold">v1.5.0</span>
+          <span class="px-1.5 py-0.5 bg-stone-200 text-stone-800 rounded font-mono text-[10px] font-bold">v1.6.0</span>
         </div>
         <h1 class="font-serif-title text-3xl sm:text-4xl font-normal text-stone-900 leading-tight" data-i18n="hero_title">
           Stable Isotope Calibration
         </h1>
         <p class="text-sm text-stone-600 leading-relaxed font-light" data-i18n="hero_desc">
-          Performs sequence drift correction, EA-IRMS peak area linearity (Auto/Manual) & blank subtraction, sample weight (mg) based %C/%N & Atomic C/N quantification, multi-point WLS regression, and Raw SD precision flagging.
+          Performs sequence drift correction, EA-IRMS peak-area linearity (Auto/Manual) and capsule blank subtraction, sample weight (mg)-based elemental contents (%C, %N) and atomic C/N ratio quantification, multi-point WLS regression, and raw 1σ SD precision flagging.
         </p>
       </div>
 
@@ -159,7 +159,7 @@
             <option value="HO" data-i18n="sys_ho">3. Hydrogen & Oxygen (δD, δ¹⁸O - Dual)</option>
           </optgroup>
           <optgroup label="EA-IRMS (Bulk Organic & Sediments)" data-i18n-label="grp_ea">
-            <option value="CN" data-i18n="sys_cn">4. EA Organic Bulk C & N (δ¹³C, δ¹⁵N - Dual)</option>
+            <option value="CN" data-i18n="sys_cn">4. EA Organic Bulk C & N (δ¹³C, δ¹⁵N + %C, %N)</option>
             <option value="EA_C" data-i18n="sys_ea_c">5. EA Organic Carbon only (δ¹³C - Acidified Sediments)</option>
             <option value="EA_N" data-i18n="sys_ea_n">6. EA Total Nitrogen only (δ¹⁵N - Untreated Sediments)</option>
             <option value="CH" data-i18n="sys_ch">7. EA Organic Bulk C & H (δ¹³C, δD - Dual)</option>
@@ -258,7 +258,7 @@
 
       <div class="border-l-2 border-stone-400 pl-3.5 py-1 text-xs text-stone-600 space-y-0.5">
         <p class="leading-relaxed" data-i18n="drift_guide_desc">
-- Supports <strong>2-point and multi-point (3+ anchors) WLS calibration</strong>, <strong>Peak Area Size Linearity (Auto/Manual)</strong>, <strong>Capsule Blank subtraction ('BLANK'/'BLK')</strong>, and <strong>Sample Weight (mg) based %C/%N & Atomic C/N quantification</strong>.
+* Supports <strong>2-point and multi-point (3+ anchors) WLS calibration</strong>, <strong>Peak-Area Size Linearity (Auto/Manual)</strong>, <strong>Capsule Blank subtraction ('BLANK'/'BLK')</strong>, and <strong>Sample Weight (mg)-based elemental %C, %N & Atomic C/N quantification</strong>.
         </p>
       </div>
 
@@ -421,7 +421,7 @@
           <tbody id="result-body" class="divide-y divide-[#e5e3dc]">
             <tr>
               <td colspan="9" class="px-6 py-12 text-center text-xs font-serif-title italic text-stone-400" data-i18n="result_empty">
-                Execute calibration above to view reduced isotopic ratios, propagated uncertainties, and elemental concentrations (%).
+                Execute calibration above to view reduced isotopic ratios, propagated uncertainties, and elemental contents (%).
               </td>
             </tr>
           </tbody>
@@ -525,7 +525,7 @@
           <div class="space-y-2">
             <h5 class="font-mono font-bold text-stone-900 uppercase tracking-wider text-[11px]" data-i18n="acc_a_title">A. Weighted Least Squares Normal Equations</h5>
             <p data-i18n="acc_a_desc">
-              Exact analytical solution minimizing the sum of weighted squared residuals $\sum w_i (y_i - ax_i - b)^2$:
+              Exact analytical solution minimizing the sum of weighted squared residuals ∑ <i>w</i><sub>i</sub>(<i>y</i><sub>i</sub> − <i>ax</i><sub>i</sub> − <i>b</i>)<sup>2</sup>:
             </p>
             <div class="bg-[#fbfaf8] border border-stone-200 p-3 font-mono text-stone-900 text-xs overflow-x-auto">
               $$w_i = \frac{1}{\sigma_{x,i}^2}, \quad \Delta = \sum w_i \sum w_i x_i^2 - \left(\sum w_i x_i\right)^2$$
@@ -536,7 +536,7 @@
           <div class="space-y-2">
             <h5 class="font-mono font-bold text-stone-900 uppercase tracking-wider text-[11px]" data-i18n="acc_b_title">B. EA-IRMS Blank Mass Balance, Size Linearity & Elemental Quantification (%C, %N)</h5>
             <p data-i18n="acc_b_desc">
-              Mass-balance blank subtraction and peak-area linearity normalization prior to WLS scale calibration, paired with response factor ($RF$) elemental mass quantification:
+              Mass-balance blank subtraction and peak-area linearity normalization prior to WLS scale calibration, paired with response factor (<i>RF</i>) elemental mass quantification:
             </p>
             <div class="bg-[#fbfaf8] border border-stone-200 p-3 font-mono text-stone-900 text-xs overflow-x-auto">
               $$\delta_{\text{blk-corr}} = \frac{A_{\text{samp}} \cdot \delta_{\text{samp}} - \bar{A}_{\text{blk}} \cdot \bar{\delta}_{\text{blk}}}{A_{\text{samp}} - \bar{A}_{\text{blk}}}, \quad \delta_{\text{lin-corr}} = \delta_{\text{blk-corr}} - k_{\text{area}} \cdot \left(A_{\text{samp}} - \bar{A}_{\text{anchor}}\right)$$
@@ -547,7 +547,7 @@
           <div class="space-y-2">
             <h5 class="font-mono font-bold text-stone-900 uppercase tracking-wider text-[11px]" data-i18n="acc_c_title">C. First-Order Gaussian Error Propagation (GUM 5.1.2)</h5>
             <p data-i18n="acc_c_desc">
-              Partial differential expansion for the linear calibration function $y_{\text{cal}} = a \cdot x_{\text{raw}} + b$:
+              Partial differential expansion for the linear calibration function <i>y</i><sub>cal</sub> = <i>a</i> · <i>x</i><sub>raw</sub> + <i>b</i>:
             </p>
             <div class="bg-[#fbfaf8] border border-stone-200 p-3 font-mono text-stone-900 text-xs overflow-x-auto">
               $$\sigma_{\text{cal}} = \sqrt{ \left(\frac{\partial y}{\partial x_{\text{raw}}} \sigma_{\text{raw}}\right)^2 + \left(\frac{\partial y}{\partial a} \text{SE}_a\right)^2 + \left(\frac{\partial y}{\partial b} \text{SE}_b\right)^2 } = \sqrt{ (a \cdot \sigma_{\text{raw}})^2 + (x_{\text{raw}} \cdot \text{SE}_a)^2 + \text{SE}_b^2 }$$
@@ -586,7 +586,7 @@
         </p>
         
         <div class="bg-white border border-[#d1cfc7] p-4 font-mono text-[11px] text-stone-800 select-all leading-relaxed space-y-2 shadow-xs">
-          <p>Yang, Y.-S. (2026). <em>IsoCalib: A Zero-Server Web Platform for Stable Isotope Calibration, Sequence Drift Correction, and Uncertainty Propagation</em> (v1.5.0). Zenodo. https://doi.org/10.5281/zenodo.24296623</p>
+          <p>Yang, Y.-S. (2026). <em>IsoCalib: A Zero-Server Web Platform for Stable Isotope Calibration, Sequence Drift Correction, and Uncertainty Propagation</em> (v1.6.0). Zenodo. https://doi.org/10.5281/zenodo.24296623</p>
           <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[10px] text-stone-500 font-sans">
             <span>Licensed under GNU General Public License v3.0 (GPL-3.0)</span>
             <span class="font-mono text-stone-400">Click text to select all</span>
@@ -604,7 +604,7 @@
       <div class="flex justify-between items-start border-b border-stone-200 pb-4">
         <div>
           <span class="font-brand text-xl font-bold tracking-wider text-stone-900">ISOCALIB</span>
-          <span class="font-mono text-xs font-bold text-stone-500 block pt-0.5">Version 1.5.0 (Release 2026) · DOI: 10.5281/zenodo.24296623</span>
+          <span class="font-mono text-xs font-bold text-stone-500 block pt-0.5">Version 1.6.0 (Release 2026) · DOI: 10.5281/zenodo.24296623</span>
         </div>
         <button id="btn-close-about" class="text-stone-400 hover:text-stone-800 font-mono text-xl p-1 leading-none cursor-pointer">&times;</button>
       </div>
