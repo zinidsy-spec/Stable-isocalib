@@ -40,7 +40,7 @@
 
 If you use **IsoCalib** in your research, please cite the permanent Zenodo archive:
 
-> Yang, Y.-S. (2026). *IsoCalib: A Zero-Server Web Platform for Stable Isotope Calibration, Sequence Drift Correction, and Uncertainty Propagation* (v1.6.0). Zenodo. https://doi.org/10.5281/zenodo.24296623
+> Yang, Y.-S. (2026). *IsoCalib: A Zero-Server Web Platform for Stable Isotope Calibration, Sequence Drift Correction, and Uncertainty Propagation* (v1.6.0). Zenodo. https://doi.org/10.5281/zenodo.232391853
 
 ```bibtex
 @software{yang_2026_isocalib,
@@ -50,6 +50,6 @@ If you use **IsoCalib** in your research, please cite the permanent Zenodo archi
   year         = 2026,
   publisher    = {Zenodo},
   version      = {v1.6.0},
-  doi          = {10.5281/zenodo.24296623},
-  url          = {[https://doi.org/10.5281/zenodo.24296623](https://doi.org/10.5281/zenodo.24296623)}
+  doi          = {10.5281/zenodo.23239185},
+  url          = {https://doi.org/10.5281/zenodo.23239185}
 }
