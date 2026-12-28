@@ -1,68 +1,55 @@
-# IsoCalib
-
-**A Zero-Server Web Platform for Stable Isotope Calibration, Sequence Drift Correction, Elemental Quantification, and Uncertainty Propagation**
+# IsoCalib (v1.6.0)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24296623.svg)](https://doi.org/10.5281/zenodo.24296623)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Version](https://img.shields.io/badge/Version-v1.5.0-111827.svg)](https://zinidsy-spec.github.io/Stable-isocalib/)
 
-* **Live Application:** https://zinidsy-spec.github.io/Stable-isocalib/
-* **Bilingual SOP Manual:** https://zinidsy-spec.github.io/Stable-isocalib/manual.html
-* **Source Repository:** https://github.com/zinidsy-spec/Stable-isocalib
+**IsoCalib** is an open-source, zero-server web platform for stable isotope data reduction, quality control (QC), and uncertainty propagation. Designed for isotope geochemistry laboratories operating **GasBench II, Kiel IV, EA-IRMS, and CRDS** systems, all calculations execute 100% locally in the browser to guarantee complete data privacy.
 
 ---
 
-## Overview
+## Key Features (v1.6.0)
 
-**IsoCalib** is an open-source, client-side data reduction and quality control (QC) platform engineered for stable isotope geochemistry laboratories operating **Kiel IV**, **GasBench II**, **EA-IRMS**, and **CRDS** systems. Built on a strict **Zero-Server** architecture, all calculations execute 100% locally within the user's browser memory—guaranteeing total privacy for unpublished analytical datasets while producing peer-review-grade statistical diagnostics.
+### 1. Calibration & Statistical Rigor
+* **Multi-Point Weighted Least Squares (WLS):** Supports 2-point and multi-point (3+ anchors) scale calibration weighted by inverse variance ($w_i = 1/\sigma_i^2$), following York (1968) and Ludwig (2003).
+* **Goodness-of-Fit (MSWD):** Evaluates reduced chi-squared ($\chi^2/\nu$) to objectively diagnose analytical scatter vs. unmodeled instrumental variance.
+* **GUM Uncertainty Propagation:** Propagates sample internal repeatability ($1\sigma$ SD) with regression slope and intercept standard errors (JCGM 100:2008).
+* **10 Isotope Systems:** Pre-configured for Carbonates ($\delta^{13}\text{C}, \delta^{18}\text{O}$ with VPDB/VSMOW toggle), Nitrates ($\delta^{15}\text{N}, \delta^{18}\text{O}$), Waters ($\delta\text{D}, \delta^{18}\text{O}$), EA-IRMS Organics ($\delta^{13}\text{C}, \delta^{15}\text{N}, \delta\text{D}$), and Sulfur ($\delta^{34}\text{S}$).
 
----
+### 2. Drift Monitoring, Linearity & Elemental Quantification
+* **Always-On Anchor Drift Monitoring:** Displays raw monitor-standard sequence trends (Figures 3 & 4) even when drift correction is set to `None (Off)`, alongside **Linear Regression** and **Anchor Bracketing (Piecewise)** correction modes.
+* **EA-IRMS Pre-Processing:** Mass-balance capsule blank subtraction (`BLANK`/`BLK`), peak-area size linearity normalization (Auto-Fit OLS or Manual slope), and sample weight (mg)-based **elemental contents (%C, %N)** and **atomic C/N ratio** quantification.
 
-## Key Features (v1.5.0)
-
-1. **York–Ludwig Weighted Least Squares (WLS) & MSWD Diagnostics**
-   - Supports 2-point and multi-point (3+ anchor standards) inverse-variance weighted regression ($w_i = 1/\sigma_i^2$) with reduced chi-squared ($\text{MSWD} = \chi^2/\nu$) fit evaluation.
-   - Real-time oxygen scale switching between **VPDB** and **VSMOW**.
-
-2. **JCGM GUM First-Order Gaussian Error Propagation**
-   - Propagates run-level internal repeatability ($\sigma_{\text{raw}}$) alongside WLS regression slope and intercept standard errors ($\text{SE}_a, \text{SE}_b$) per **JCGM 100:2008 (GUM)**.
-
-3. **EA-IRMS Blank Subtraction, Peak Area Linearity & `%C/%N` Quantification**
-   - Sequential 4-stage preprocessing: capsule blank mass-balance subtraction (`BLANK`, `BLK`, `TIN`) $\rightarrow$ peak-area size linearity normalization (`Auto-Fit` or `Manual` slope in $\text{‰/Vs}$) $\rightarrow$ sequence drift correction (`Linear` or `Anchor Bracketing`) $\rightarrow$ WLS scale calibration.
-   - Computes instrument Response Factors ($RF$) from certified standards to derive sample `%C`, `%N`, and molar `Atomic C/N` ratios.
-
-4. **`.isocalib` Session Snapshots & Outlier Audit Trail (`session-audit.js`)**
-   - Serializes instrument presets, anchor standards, preprocessing settings, sequence rows, outlier checkboxes (`Use ✓`), and clickable reason badges (`[Note]`) into portable `.isocalib` JSON project files.
-   - Exports exclusion notes directly to the `Audit_Note` column in Excel reports.
-
-5. **Water Isotope Hydrology Diagnostics (`water-hydrology.js`)**
-   - Automatically calculates Deuterium excess ($d = \delta\text{D} - 8 \cdot \delta^{18}\text{O}$) and GUM combined standard uncertainties for `HO` dual water systems.
-   - Plots unknown water samples against the **Global Meteoric Water Line** ($\text{GMWL}: \delta\text{D} = 8\delta^{18}\text{O} + 10$) alongside **Local Meteoric Water Line (LMWL)** OLS regression parameters (slope, intercept, $R^2$).
-
-6. **Long-Term Laboratory QC Shewhart Control Chart (`qc-tracker.js`)**
-   - Logs longitudinal in-house QC standard runs (`KDO`, `B2151`, `USGS45`, etc.) tagged by instrument/line (`MAT253-Kiel`, `MAT253-GasBench`, `DeltaQ-EA`, `CRDS-Water`) into persistent local storage.
-   - Visualizes Shewhart control charts with certified reference lines, $\pm 2\sigma$ warning limits, $\pm 3\sigma$ action limits, and JSON backup/restore.
-
-7. **Quality Protection Guards & Publication Exports**
-   - Real-time `Raw SD Limit` highlighting (`▲ Raw SD`) and one-click `Anchor Auto-Exclude` protection.
-   - Exports multi-sheet `.xlsx` workbooks (`Grouped_Summary`, `Sequence_Runs`, and `Figures_and_QC` with embedded high-resolution PNG plots) and vector `.svg` figures.
+### 3. Quality Control & Lab Workflow
+* **Long-Term QC Control Chart (Shewhart):** Tracks cumulative QC standard performance across analytical sessions with dual-element switching ($\delta^{13}\text{C}, \delta^{18}\text{O}$) and instrument filtering (`KIEL+MAT253`, `DELTAQ+GB`, `EA-IRMS`).
+* **Smart Paste & Outlier Control:** Supports direct Excel / Qtegra / Isodat clipboard pasting with automatic standard ID normalization, real-time Raw $1\sigma$ SD threshold flagging, and non-destructive outlier exclusion (`Use ✓`).
+* **Publication-Ready Outputs:** Exports multi-sheet `.xlsx` reports (ExcelJS) and vector `.svg` plots (Plotly).
+* **Bilingual UI & Diagnostics:** Full Korean/English dynamic interface (`KO`/`EN`), local user preset persistence, and a built-in runtime diagnostics panel (`diagnostics.js`).
 
 ---
 
-## Modular Architecture
+## 주요 기능 요약 (Korean)
 
-```text
-Stable-isocalib/
-├── index.html            # Main editorial web interface & MathJax equation layout
-├── manual.html           # Standalone printable bilingual (KO/EN) SOP manual
-├── style.css             # Warm linen & crisp stone editorial stylesheet
-├── presets.js            # 10 isotope system presets, QC thresholds & i18n dictionary
-├── changelog.js          # Dedicated permanent version history (v1.0.0 – v1.5.0)
-├── math-core.js          # WLS regression, MSWD, drift, linearity & GUM error engine
-├── plot-export.js        # Plotly interactive figures & ExcelJS report generator
-├── app-ui.js             # Interactive spreadsheet grid, clipboard & state controller
-├── session-audit.js      # .isocalib session save/restore & outlier audit trail
-├── qc-tracker.js         # Long-term Shewhart QC control chart dashboard
-├── water-hydrology.js    # Water d-excess calculation & GMWL/LMWL diagnostics
-├── CITATION.cff          # GitHub native academic citation metadata
-└── LICENSE               # GNU General Public License v3.0 (GPL-3.0)
+* **다점 가중최소자승(WLS) 검량 및 불확도 전파:** 2점 및 3점 이상 앵커 표준물질에 대한 WLS 회귀, 적합도 지수(MSWD), GUM 기반 합성 표준 불확도($\pm 1\sigma$)를 자동 산출합니다.
+* **상시 드리프트 모니터링 및 보정:** 드리프트 보정을 적용하지 않은 상태(`None/Off`)에서도 Figure 3·4에서 모니터 앵커의 시퀀스 추이를 사전 점검할 수 있으며, 선형(Linear) 및 앵커 브래케팅(Piecewise) 보정을 지원합니다.
+* **EA-IRMS 전처리 및 원소 함량 정량화:** 캡슐 블랭크 차감, 피크 면적 크기 선형성 보정(자동/수동), 시료 무게(mg) 기반 **원소 함량(%C, %N)** 및 **원자 C/N 비** 계산을 제공합니다.
+* **장기 QC 관리도 및 로컬 보안:** 이중 원소($\delta^{13}\text{C}, \delta^{18}\text{O}$) 전환이 가능한 Shewhart 관리도를 내장하고 있으며, 외부 서버 전송 없는 100% 브라우저 로컬 연산으로 연구 데이터 보안을 보장합니다.
+
+---
+
+## Citation
+
+If you use **IsoCalib** in your research, please cite the permanent Zenodo archive:
+
+> Yang, Y.-S. (2026). *IsoCalib: A Zero-Server Web Platform for Stable Isotope Calibration, Sequence Drift Correction, and Uncertainty Propagation* (v1.6.0). Zenodo. https://doi.org/10.5281/zenodo.24296623
+
+```bibtex
+@software{yang_2026_isocalib,
+  author       = {Yang, Yun-Seok},
+  title        = {{IsoCalib: A Zero-Server Web Platform for Stable Isotope Calibration, Sequence Drift Correction, and Uncertainty Propagation}},
+  month        = dec,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v1.6.0},
+  doi          = {10.5281/zenodo.24296623},
+  url          = {[https://doi.org/10.5281/zenodo.24296623](https://doi.org/10.5281/zenodo.24296623)}
+}
