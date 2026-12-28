@@ -2,6 +2,30 @@
 /* 주의: 새 버전 추가 시 배열 최상단에만 새 객체를 추가하고, 기존 하위 버전 기록은 절대 삭제하지 마세요. */
 
 window.CHANGELOG_DATA = [
+ {
+    version: "v1.6.0",
+    date: "2026-12-28",
+    title: {
+      en: "Always-On Drift Monitoring, Dual-Element Long-Term QC & UI/Formula Polish",
+      ko: "상시 앵커 드리프트 모니터링, 이중 원소 장기 QC 관리도 및 수식·용어 고도화"
+    },
+    items: {
+      en: [
+        "Always-On Anchor Drift Monitoring: Figures 3 & 4 now display raw anchor standard sequence trends even when Drift Correction is set to 'None (Off)', allowing visual inspection before applying corrections.",
+        "Long-Term QC Control Chart (Shewhart): Fixed rendering bugs, added dual-element (δ¹³C & δ¹⁸O) switching support, and added a direct 'Long-Term QC Chart' shortcut in the top 'More' menu.",
+        "Runtime Diagnostics Panel (diagnostics.js): Added a lightweight global diagnostic handler loaded first to catch and report runtime issues transparently.",
+        "Qtegra / Isodat Smart Matching: Improved standard ID normalization (e.g., '2: IAEA-603_1', 'NBS18_1') and automatic migration of legacy user presets.",
+        "Bilingual UI & Clean Math Rendering: Replaced raw LaTeX strings in dynamic i18n blocks with HTML/Unicode notation (wᵢ = 1/σᵢ², χ²/ν) and refined geochemistry terminology (elemental %C, %N)."
+      ],
+      ko: [
+        "상시 앵커 드리프트 모니터링: 드리프트 보정이 '적용 안 함(None/Off)' 상태일 때도 Figure 3·4에 모니터 앵커 표준물질의 원시 시퀀스 추이 그래프가 표시되도록 개선하여 보정 전 사전 점검이 가능합니다.",
+        "장기 QC 관리도(Shewhart Chart) 고도화: 차트 렌더링 버그를 수정하고 이중 원소(δ¹³C, δ¹⁸O) 전환 기능을 추가했으며, 상단 '더보기(More)' 메뉴에서 바로 열 수 있도록 단축 버튼을 배치했습니다.",
+        "전역 런타임 진단 패널(diagnostics.js): 최상단 로드 진단 모듈을 추가하여 실행 중 발생하는 오류를 즉시 감지하고 확인할 수 있습니다.",
+        "Qtegra / Isodat 스마트 매칭 및 프리셋 복원: 접두사·구분자가 포함된 표준물질 ID('2: IAEA-603_1', 'NBS18_1') 인식률을 높이고, 구버전 사용자 프리셋 자동 마이그레이션을 지원합니다.",
+        "한/영 동적 UI 및 수식 표기 개선: 언어 전환 시 깨지던 LaTeX 기호를 HTML/유니코드(wᵢ = 1/σᵢ², χ²/ν)로 교체하고, 지화학 용어(원소 함량 %C, %N 등)를 학술 기준에 맞게 정비했습니다."
+      ]
+    }
+  },
   {
     version: "v1.5.0",
     date: "2026-11",
