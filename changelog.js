@@ -1,30 +1,31 @@
-/* changelog.js - IsoCalib Dedicated Permanent Version History (v1.0.0 ~ v1.5.0) */
+/* changelog.js - IsoCalib Dedicated Permanent Version History (v1.0.0 ~ v1.6.0) */
 /* 주의: 새 버전 추가 시 배열 최상단에만 새 객체를 추가하고, 기존 하위 버전 기록은 절대 삭제하지 마세요. */
 
 window.CHANGELOG_DATA = [
- {
+  {
     version: "v1.6.0",
     date: "2026-12-28",
-    title: {
-      en: "Always-On Drift Monitoring, Dual-Element Long-Term QC & UI/Formula Polish",
-      ko: "상시 앵커 드리프트 모니터링, 이중 원소 장기 QC 관리도 및 수식·용어 고도화"
-    },
-    items: {
-      en: [
-        "Always-On Anchor Drift Monitoring: Figures 3 & 4 now display raw anchor standard sequence trends even when Drift Correction is set to 'None (Off)', allowing visual inspection before applying corrections.",
-        "Long-Term QC Control Chart (Shewhart): Fixed rendering bugs, added dual-element (δ¹³C & δ¹⁸O) switching support, and added a direct 'Long-Term QC Chart' shortcut in the top 'More' menu.",
-        "Runtime Diagnostics Panel (diagnostics.js): Added a lightweight global diagnostic handler loaded first to catch and report runtime issues transparently.",
-        "Qtegra / Isodat Smart Matching: Improved standard ID normalization (e.g., '2: IAEA-603_1', 'NBS18_1') and automatic migration of legacy user presets.",
-        "Bilingual UI & Clean Math Rendering: Replaced raw LaTeX strings in dynamic i18n blocks with HTML/Unicode notation (wᵢ = 1/σᵢ², χ²/ν) and refined geochemistry terminology (elemental %C, %N)."
-      ],
-      ko: [
-        "상시 앵커 드리프트 모니터링: 드리프트 보정이 '적용 안 함(None/Off)' 상태일 때도 Figure 3·4에 모니터 앵커 표준물질의 원시 시퀀스 추이 그래프가 표시되도록 개선하여 보정 전 사전 점검이 가능합니다.",
-        "장기 QC 관리도(Shewhart Chart) 고도화: 차트 렌더링 버그를 수정하고 이중 원소(δ¹³C, δ¹⁸O) 전환 기능을 추가했으며, 상단 '더보기(More)' 메뉴에서 바로 열 수 있도록 단축 버튼을 배치했습니다.",
-        "전역 런타임 진단 패널(diagnostics.js): 최상단 로드 진단 모듈을 추가하여 실행 중 발생하는 오류를 즉시 감지하고 확인할 수 있습니다.",
-        "Qtegra / Isodat 스마트 매칭 및 프리셋 복원: 접두사·구분자가 포함된 표준물질 ID('2: IAEA-603_1', 'NBS18_1') 인식률을 높이고, 구버전 사용자 프리셋 자동 마이그레이션을 지원합니다.",
-        "한/영 동적 UI 및 수식 표기 개선: 언어 전환 시 깨지던 LaTeX 기호를 HTML/유니코드(wᵢ = 1/σᵢ², χ²/ν)로 교체하고, 지화학 용어(원소 함량 %C, %N 등)를 학술 기준에 맞게 정비했습니다."
-      ]
-    }
+    badge: "Drift Monitor, QC Tracker & UI Polish",
+    title_ko: "상시 앵커 드리프트 모니터링, 이중 원소 장기 QC 관리도 및 수식·용어 고도화",
+    title_en: "Always-On Drift Monitoring, Dual-Element Long-Term QC & UI/Formula Polish",
+    desc_ko: "드리프트 보정 전 앵커 추이를 사전 점검할 수 있는 상시 모니터링 기능, 이중 원소 장기 QC 관리도 단축 접근, 전역 런타임 진단 모듈을 추가하고 동적 한/영 UI의 수식 렌더링과 학술 용어를 정비했습니다.",
+    desc_en: "Added always-on raw anchor drift monitoring prior to correction, enhanced dual-element long-term QC control chart access, introduced a global runtime diagnostics module, and polished bilingual math rendering and geochemistry terminology.",
+    changes_ko: [
+      "<strong>상시 앵커 드리프트 모니터링</strong>: 드리프트 보정이 '적용 안 함(None/Off)' 상태일 때도 Figure 3·4에 모니터 앵커 표준물질의 원시 시퀀스 추이 그래프가 표시되도록 개선하여 보정 전 사전 점검이 가능.",
+      "<strong>장기 QC 관리도(Shewhart Chart) 고도화</strong>: 차트 렌더링 버그 수정, 이중 원소(δ¹³C, δ¹⁸O) 전환 기능 추가 및 상단 '더보기(More)' 메뉴 단축 버튼 배치.",
+      "<strong>전역 런타임 진단 패널 (<code>diagnostics.js</code>)</strong>: 최상단 로드 진단 모듈을 추가하여 실행 중 발생하는 오류를 즉시 감지하고 확인 가능.",
+      "<strong>Qtegra / Isodat 스마트 매칭 및 프리셋 복원</strong>: 접두사·구분자가 포함된 표준물질 ID('2: IAEA-603_1', 'NBS18_1') 인식률 개선 및 구버전 사용자 프리셋 자동 마이그레이션 지원.",
+      "<strong>한/영 동적 UI 및 수식 표기 개선</strong>: 언어 전환 시 깨지던 LaTeX 기호를 HTML/유니코드(<i>w</i><sub>i</sub> = 1/σ<sub>i</sub><sup>2</sup>, χ<sup>2</sup>/ν)로 교체하고, 지화학 용어(원소 함량 %C, %N 등)를 학술 기준에 맞게 정비.",
+      "<strong>학술 인용 및 Zenodo DOI 갱신</strong>: v1.6.0 버전 아카이브 DOI(<code>10.5281/zenodo.25706407</code>) 및 대표 Concept DOI(<code>10.5281/zenodo.23239185</code>) 반영."
+    ],
+    changes_en: [
+      "<strong>Always-On Anchor Drift Monitoring</strong>: Figures 3 & 4 now display raw monitor-standard sequence trends even when Drift Correction is set to 'None (Off)', enabling visual inspection before applying corrections.",
+      "<strong>Long-Term QC Control Chart (Shewhart)</strong>: Fixed rendering bugs, added dual-element (δ¹³C & δ¹⁸O) switching support, and added a direct 'Long-Term QC Chart' shortcut in the top 'More' menu.",
+      "<strong>Runtime Diagnostics Panel (<code>diagnostics.js</code>)</strong>: Added a lightweight global diagnostic handler loaded first to catch and report runtime issues transparently.",
+      "<strong>Qtegra / Isodat Smart Matching & Preset Migration</strong>: Improved standard ID normalization (e.g., '2: IAEA-603_1', 'NBS18_1') and automatic migration of legacy user presets.",
+      "<strong>Bilingual UI & Clean Math Rendering</strong>: Replaced raw LaTeX strings in dynamic i18n blocks with HTML/Unicode notation (<i>w</i><sub>i</sub> = 1/σ<sub>i</sub><sup>2</sup>, χ<sup>2</sup>/ν) and refined geochemistry terminology (elemental %C, %N).",
+      "<strong>Academic Citation & Zenodo DOI Sync</strong>: Updated archive links to the v1.6.0 DOI (<code>10.5281/zenodo.25706407</code>) and Concept DOI (<code>10.5281/zenodo.23239185</code>)."
+    ]
   },
   {
     version: "v1.5.0",
@@ -36,12 +37,12 @@ window.CHANGELOG_DATA = [
     desc_en: "Integrated single-file .isocalib session serialization with outlier audit trails, automated water isotope d-excess and GMWL/LMWL regression diagnostics, and a longitudinal Shewhart QC control chart dashboard.",
     changes_ko: [
       "<strong><code>.isocalib</code> 세션 스냅샷 및 이상치 감사 추적 (<code>session-audit.js</code>)</strong>: 분석 체계, 앵커 표준물질, 전처리 파라미터, 시퀀스 전체 행, 이상치 제외 상태와 사유 메모(<code>[Note]</code>)를 단일 파일로 영구 보존·재현하며 엑셀 <code>Audit_Note</code> 열에 자동 연동.",
-      "<strong>물 동위원소(<code>HO</code>) 수문학 진단 모듈 (<code>water-hydrology.js</code>)</strong>: Deuterium excess($d = \\delta\\text{D} - 8\\cdot\\delta^{18}\\text{O}$) 및 GUM 합성 불확도를 자동 산출하고, 미지 시료군의 지역 순환수선(LMWL)과 GMWL($\\delta\\text{D} = 8\\delta^{18}\\text{O} + 10$)을 비교하는 Figure 5 그래프 탑재.",
+      "<strong>물 동위원소(<code>HO</code>) 수문학 진단 모듈 (<code>water-hydrology.js</code>)</strong>: Deuterium excess(<i>d</i> = δD − 8·δ¹⁸O) 및 GUM 합성 불확도를 자동 산출하고, 미지 시료군의 지역 순환수선(LMWL)과 GMWL(δD = 8·δ¹⁸O + 10)을 비교하는 Figure 5 그래프 탑재.",
       "<strong>장기 QC Shewhart 제어 관리도 대시보드 (<code>qc-tracker.js</code>)</strong>: 장비/라인별(<code>MAT253-Kiel</code>, <code>MAT253-GasBench</code>, <code>DeltaQ-EA</code>, <code>CRDS-Water</code> 등) 내부 QC 표준물질 누적 이력을 로컬 DB에 기록하고 ±2σ 경고·±3σ 조치 한계 관리도 및 JSON 백업/복원 제공."
     ],
     changes_en: [
       "<strong><code>.isocalib</code> Session Snapshots & Outlier Audit Trail (<code>session-audit.js</code>)</strong>: Serializes instrument setups, sequence rows, outlier checkboxes, and exclusion reasons (<code>[Note]</code>) into portable project files with Excel <code>Audit_Note</code> export.",
-      "<strong>Water Isotope Hydrology Diagnostics (<code>water-hydrology.js</code>)</strong>: Automatically computes Deuterium excess ($d = \\delta\\text{D} - 8\\cdot\\delta^{18}\\text{O}$) with GUM uncertainty propagation and plots sample LMWL regressions against GMWL (Figure 5).",
+      "<strong>Water Isotope Hydrology Diagnostics (<code>water-hydrology.js</code>)</strong>: Automatically computes Deuterium excess (<i>d</i> = δD − 8·δ¹⁸O) with GUM uncertainty propagation and plots sample LMWL regressions against GMWL (Figure 5).",
       "<strong>Long-Term QC Shewhart Control Chart (<code>qc-tracker.js</code>)</strong>: Tracks longitudinal in-house QC standard runs across instruments with ±2σ warning and ±3σ action limits plus JSON backup/restore."
     ]
   },
@@ -184,29 +185,33 @@ function renderFullChangelogModal() {
   const container = document.getElementById('changelog-content');
   if (!container || !Array.isArray(window.CHANGELOG_DATA)) return;
 
-  const isEn = (typeof currentLang !== 'undefined' && currentLang === 'en') || localStorage.getItem('isocalib_lang') === 'en';
+  const isEn = (typeof currentLang !== 'undefined')
+    ? currentLang === 'en'
+    : localStorage.getItem('isocalib_lang') === 'en';
 
   container.innerHTML = window.CHANGELOG_DATA.map((item, idx) => {
     const isLatest = idx === 0;
-    const title = isEn ? item.title_en : item.title_ko;
-    const desc = isEn ? item.desc_en : item.desc_ko;
-    const changes = isEn ? item.changes_en : item.changes_ko;
+    const title = (isEn ? item.title_en : item.title_ko) || (item.title && (isEn ? item.title.en : item.title.ko)) || '';
+    const desc = (isEn ? item.desc_en : item.desc_ko) || '';
+    const rawChanges = (isEn ? item.changes_en : item.changes_ko) || (item.items && (isEn ? item.items.en : item.items.ko));
+    const changes = Array.isArray(rawChanges) ? rawChanges : [];
 
     return `
       <div class="relative pl-5 border-l-2 ${isLatest ? 'border-stone-900' : 'border-stone-300'} space-y-2">
         <span class="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full ${isLatest ? 'bg-stone-900' : 'bg-stone-400'}"></span>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center space-x-2">
-            <span class="font-mono font-bold text-sm text-stone-900">${item.version}</span>
-            <span class="px-2 py-0.5 text-[10px] font-mono font-semibold border ${isLatest ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-100 text-stone-700 border-stone-300'}">${item.badge}</span>
+            <span class="font-mono font-bold text-sm text-stone-900">${item.version || ''}</span>
+            ${item.badge ? `<span class="px-2 py-0.5 text-[10px] font-mono font-semibold border ${isLatest ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-100 text-stone-700 border-stone-300'}">${item.badge}</span>` : ''}
           </div>
-          <span class="font-mono text-[11px] text-stone-400">${item.date}</span>
+          <span class="font-mono text-[11px] text-stone-400">${item.date || ''}</span>
         </div>
         <h4 class="font-serif-title text-base font-medium text-stone-900">${title}</h4>
-        <p class="text-xs text-stone-600 leading-relaxed">${desc}</p>
+        ${desc ? `<p class="text-xs text-stone-600 leading-relaxed">${desc}</p>` : ''}
+        ${changes.length > 0 ? `
         <ul class="list-disc list-inside space-y-1 text-xs text-stone-700 pt-1">
           ${changes.map(c => `<li>${c}</li>`).join('')}
-        </ul>
+        </ul>` : ''}
       </div>
     `;
   }).join('');
