@@ -85,6 +85,10 @@
                   <span>Changelog</span>
                   <span class="font-mono text-[10px] text-stone-400">v1.5.0</span>
                 </button>
+                <button id="btn-open-qc-tracker" class="w-full text-left px-3.5 py-1.5 hover:bg-stone-50 transition cursor-pointer flex justify-between items-center">
+                  <span>Long-Term QC Chart</span>
+                  <span class="font-mono text-[10px] text-emerald-700">QC DB</span>
+                </button>
               </div>
               <div class="py-1">
                 <a href="#citation" class="block px-3.5 py-1.5 hover:bg-stone-50 transition flex justify-between items-center" data-i18n="nav_citation">
@@ -254,7 +258,7 @@
 
       <div class="border-l-2 border-stone-400 pl-3.5 py-1 text-xs text-stone-600 space-y-0.5">
         <p class="leading-relaxed" data-i18n="drift_guide_desc">
-          * Supports <strong>2-point and multi-point (3+ anchors) WLS calibration</strong>, <strong>Peak Area Size Linearity (Auto/Manual)</strong>, <strong>Capsule Blank subtraction ('BLANK'/'BLK')</strong>, and <strong>Sample Weight (mg) based %C/%N & Atomic C/N quantification</strong>.
+- Supports <strong>2-point and multi-point (3+ anchors) WLS calibration</strong>, <strong>Peak Area Size Linearity (Auto/Manual)</strong>, <strong>Capsule Blank subtraction ('BLANK'/'BLK')</strong>, and <strong>Sample Weight (mg) based %C/%N & Atomic C/N quantification</strong>.
         </p>
       </div>
 
@@ -461,10 +465,10 @@
               <span class="text-stone-400 font-mono text-[10px]">Multi-Point Fit</span>
             </div>
             <p class="leading-relaxed" data-i18n="card1_desc">
-              Measurements with higher precision (smaller 1σ SD) are assigned greater statistical weight ($w_i = 1/\sigma_i^2$) across 2 or more anchor standards.
+              Measurements with higher precision (smaller 1σ SD) are assigned greater statistical weight (<i>w</i><sub>i</sub> = 1/σ<sub>i</sub><sup>2</sup>) across 2 or more anchor standards.
             </p>
             <div class="bg-[#fbfaf8] border border-stone-200 p-2.5 font-mono text-[11px] text-stone-600 rounded">
-              * <span data-i18n="card1_quote">A run with 2x higher uncertainty exerts only 1/4 the statistical leverage on the calibration slope.</span>
+- <span data-i18n="card1_quote">A run with 2× higher uncertainty exerts only 1/4 the statistical leverage on the calibration slope.</span>
             </div>
           </div>
           <div class="text-[10px] font-mono text-stone-400 pt-2 border-t border-stone-100" data-i18n="card1_basis">
@@ -479,10 +483,10 @@
               <span class="text-stone-400 font-mono text-[10px]">Fit Quality</span>
             </div>
             <p class="leading-relaxed" data-i18n="card2_desc">
-              Evaluates the reduced chi-squared ($\chi^2/\nu$) to objectively determine whether residuals reflect pure analytical precision.
+              Evaluates the reduced chi-squared (χ<sup>2</sup>/ν) to objectively determine whether residuals reflect pure analytical precision.
             </p>
             <div class="bg-[#fbfaf8] border border-stone-200 p-2.5 font-mono text-[11px] text-stone-600 rounded">
-              * <span data-i18n="card2_quote">An MSWD close to 1 indicates an ideal fit; values >> 1 indicate unmodeled instrumental drift or non-analytical variance.</span>
+- <span data-i18n="card2_quote">An MSWD close to 1 indicates an ideal fit; values &gt;&gt; 1 indicate unmodeled instrumental drift or non-analytical variance.</span>
             </div>
           </div>
           <div class="text-[10px] font-mono text-stone-400 pt-2 border-t border-stone-100" data-i18n="card2_basis">
@@ -500,7 +504,7 @@
               Propagates sample repeatability together with the standard errors of the regression parameters.
             </p>
             <div class="bg-[#fbfaf8] border border-stone-200 p-2.5 font-mono text-[11px] text-stone-600 rounded">
-              * <span data-i18n="card3_quote">Provides peer-review-proof uncertainty budgets that satisfy editorial requirements of major journals.</span>
+- <span data-i18n="card3_quote">Provides peer-review-proof uncertainty budgets that satisfy editorial requirements of major journals.</span>
             </div>
           </div>
           <div class="text-[10px] font-mono text-stone-400 pt-2 border-t border-stone-100" data-i18n="card3_basis">
@@ -684,7 +688,7 @@
     </div>
   </footer>
 
-<!-- Scripts (diagnostics.js를 가장 먼저 로드) -->
+  <!-- Scripts (diagnostics.js를 가장 먼저 로드) -->
   <script src="diagnostics.js"></script>
   <script src="presets.js"></script>
   <script src="changelog.js"></script>
