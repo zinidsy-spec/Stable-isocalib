@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>IsoCalib v1.5.0 | Standard Operating Procedure (SOP) & User Manual</title>
+  <title>IsoCalib v1.6.0 | Standard Operating Procedure (SOP) & User Manual</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23111827'/><path d='M6 24 L10 24 L14 8 L18 24 L21 24 L23 15 L25 24 L26 24' fill='none' stroke='%2338bdf8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/><circle cx='14' cy='8' r='2' fill='%23fbfaf8'/><circle cx='23' cy='15' r='1.6' fill='%23fbfaf8'/></svg>">
 
@@ -44,7 +44,7 @@
     <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
       <div class="flex items-center space-x-3">
         <a href="index.html" class="font-brand text-xl font-bold tracking-wider text-stone-900 hover:text-stone-700 transition">ISOCALIB</a>
-        <span class="text-[11px] uppercase tracking-wider text-stone-400 font-mono">/ Standard Operating Procedure (v1.5.0)</span>
+        <span class="text-[11px] uppercase tracking-wider text-stone-400 font-mono">/ Standard Operating Procedure (v1.6.0)</span>
       </div>
       <div class="flex items-center space-x-4">
         <button onclick="window.print()" class="px-3 py-1.5 bg-white border border-[#c7c5bc] hover:border-stone-900 text-xs font-mono font-semibold text-stone-800 transition cursor-pointer">
@@ -68,13 +68,13 @@
     <div class="border-b-2 border-stone-900 pb-8 space-y-3">
       <div class="flex items-center space-x-2">
         <span class="px-2 py-0.5 bg-stone-900 text-white font-mono text-[10px] font-bold uppercase tracking-wider">SOP-ISO-2026</span>
-        <span class="font-mono text-xs text-stone-500">Version 1.5.0 · IBS Center for Climate Physics, Pusan National University</span>
+        <span class="font-mono text-xs text-stone-500">Version 1.6.0 · IBS Center for Climate Physics, Pusan National University</span>
       </div>
       <h1 class="font-serif-title text-3xl sm:text-4xl font-normal text-stone-900 leading-tight" data-ko="안정동위원소 데이터 리덕션 및 품질관리(QC) 실무 매뉴얼" data-en="Standard Operating Procedure for Stable Isotope Data Reduction & QC">
         안정동위원소 데이터 리덕션 및 품질관리(QC) 실무 매뉴얼
       </h1>
-      <p class="text-sm text-stone-600 leading-relaxed max-w-3xl" data-ko="본 매뉴얼은 GasBench II, Kiel IV, EA-IRMS 및 레이저 분광기(CRDS)에서 산출된 원시 측정값을 IsoCalib v1.5.0 플랫폼을 통해 국제 스케일(VPDB, VSMOW, AIR, VCDT)로 환산하고, 세션 감사 추적(.isocalib), 수문학 d-excess/LMWL 진단, 장기 QC 관리도까지 관리하는 표준 절차를 규정합니다." data-en="This SOP defines the standardized workflow for reducing raw IRMS and CRDS measurements to international reference scales (VPDB, VSMOW, AIR, VCDT), managing .isocalib session audit trails, evaluating water isotope d-excess/LMWL diagnostics, and tracking longitudinal QC control charts in IsoCalib v1.5.0.">
-        본 매뉴얼은 GasBench II, Kiel IV, EA-IRMS 및 레이저 분광기(CRDS)에서 산출된 원시 측정값을 IsoCalib v1.5.0 플랫폼을 통해 국제 스케일(VPDB, VSMOW, AIR, VCDT)로 환산하고, 세션 감사 추적(.isocalib), 수문학 d-excess/LMWL 진단, 장기 QC 관리도까지 관리하는 표준 절차를 규정합니다.
+      <p class="text-sm text-stone-600 leading-relaxed max-w-3xl" data-ko="본 매뉴얼은 GasBench II, Kiel IV, EA-IRMS 및 레이저 분광기(CRDS)에서 산출된 원시 측정값을 IsoCalib v1.6.0 플랫폼을 통해 국제 스케일(VPDB, VSMOW, AIR, VCDT)로 환산하고, 세션 감사 추적(.isocalib), 수문학 d-excess/LMWL 진단, 장기 QC 관리도까지 관리하는 표준 절차를 규정합니다." data-en="This SOP defines the standardized workflow for reducing raw IRMS and CRDS measurements to international reference scales (VPDB, VSMOW, AIR, VCDT), managing .isocalib session audit trails, evaluating water isotope d-excess/LMWL diagnostics, and tracking longitudinal QC control charts in IsoCalib v1.6.0.">
+        본 매뉴얼은 GasBench II, Kiel IV, EA-IRMS 및 레이저 분광기(CRDS)에서 산출된 원시 측정값을 IsoCalib v1.6.0 플랫폼을 통해 국제 스케일(VPDB, VSMOW, AIR, VCDT)로 환산하고, 세션 감사 추적(.isocalib), 수문학 d-excess/LMWL 진단, 장기 QC 관리도까지 관리하는 표준 절차를 규정합니다.
       </p>
     </div>
 
@@ -85,7 +85,7 @@
         <a href="#sec-workflow" class="hover:text-stone-950 hover:underline">01. Standard 6-Step Workflow</a>
         <a href="#sec-matrix" class="hover:text-stone-950 hover:underline">02. Instrument Setup Matrix</a>
         <a href="#sec-columns" class="hover:text-stone-950 hover:underline">03. Excel Paste Column Mapping</a>
-        <a href="#sec-ea" class="hover:text-stone-950 hover:underline">04. EA-IRMS Blank, Area & %C/%N</a>
+        <a href="#sec-ea" class="hover:text-stone-950 hover:underline">04. EA-IRMS Blank, Area & %C, %N</a>
         <a href="#sec-hydro" class="hover:text-stone-950 hover:underline">05. Water Hydrology (d-excess & LMWL)</a>
         <a href="#sec-session-qc" class="hover:text-stone-950 hover:underline">06. Session Audit & Long-Term QC</a>
         <a href="#sec-guards" class="hover:text-stone-950 hover:underline">07. Raw SD & Anchor Guards</a>
@@ -219,7 +219,7 @@
     <section id="sec-ea" class="space-y-4">
       <div class="flex items-center space-x-3 border-b border-stone-200 pb-2">
         <span class="font-mono text-base font-bold text-stone-400">04</span>
-        <h2 class="text-sm uppercase tracking-wider font-bold text-stone-900" data-ko="EA-IRMS 블랭크 차감, 크기 선형성 및 %C/%N 정량 규칙" data-en="EA-IRMS Blank Subtraction, Size Linearity & %C/%N Rules">EA-IRMS 블랭크 차감, 크기 선형성 및 %C/%N 정량 규칙</h2>
+        <h2 class="text-sm uppercase tracking-wider font-bold text-stone-900" data-ko="EA-IRMS 블랭크 차감, 크기 선형성 및 %C, %N 정량 규칙" data-en="EA-IRMS Blank Subtraction, Size Linearity & %C, %N Rules">EA-IRMS 블랭크 차감, 크기 선형성 및 %C, %N 정량 규칙</h2>
       </div>
       <div class="bg-white border border-[#d1cfc7] p-5 space-y-3 text-xs text-stone-700 leading-relaxed">
         <p data-ko="1. 빈 주석 캡슐(Tin capsule) 바탕값 런은 시료 ID에 BLANK, BLK, 또는 TIN을 포함시켜 입력합니다. 시스템이 이를 자동 인식하여 바탕값 평균만 산출하고 검량선 회귀 및 미지 시료 평균에서는 제외합니다." data-en="1. Label empty capsule blank runs with BLANK, BLK, or TIN in the Sample ID. IsoCalib automatically computes the mean blank mass balance while excluding them from regression fits and sample summaries.">1. 빈 주석 캡슐(Tin capsule) 바탕값 런은 시료 ID에 <strong>BLANK</strong>, <strong>BLK</strong>, 또는 <strong>TIN</strong>을 포함시켜 입력합니다. 시스템이 이를 자동 인식하여 바탕값 평균만 산출하고 검량선 회귀 및 미지 시료 평균에서는 제외합니다.</p>
@@ -280,15 +280,15 @@
       </div>
       <div class="space-y-3 text-xs text-stone-700">
         <div class="bg-white border border-[#d1cfc7] p-4 space-y-1">
-          <div class="font-bold text-stone-900">Q1. 엑셀에서 붙여넣기 후 값이 한 칸씩 밀립니다.</div>
+          <div class="font-bold text-stone-900" data-ko="Q1. 엑셀에서 붙여넣기 후 값이 한 칸씩 밀립니다." data-en="Q1. Columns shift by one cell after pasting from Excel.">Q1. 엑셀에서 붙여넣기 후 값이 한 칸씩 밀립니다.</div>
           <p class="text-stone-600" data-ko="상단 'Area / Blank' 설정이 'Off'인지 'On'인지 확인하세요. Weight(mg)와 Area 열이 켜져 있으면 8열 구조, 꺼져 있으면 5열 구조(듀얼 기준)를 사용합니다." data-en="Check whether 'Area / Blank' is set to Off (5 columns for dual systems) or On (8 columns including Weight and Area).">상단 <code>Area / Blank</code> 설정이 <code>Off</code>인지 <code>On</code>인지 확인하세요. Weight(mg)와 Area 열이 켜져 있으면 8열 구조, 꺼져 있으면 5열 구조(듀얼 기준)를 사용합니다.</p>
         </div>
         <div class="bg-white border border-[#d1cfc7] p-4 space-y-1">
-          <div class="font-bold text-stone-900">Q2. 브라우저 캐시를 비우거나 다른 PC로 옮기면 장기 QC 기록이 사라지나요?</div>
+          <div class="font-bold text-stone-900" data-ko="Q2. 브라우저 캐시를 비우거나 다른 PC로 옮기면 장기 QC 기록이 사라지나요?" data-en="Q2. Will long-term QC records disappear if I clear browser cache or switch PCs?">Q2. 브라우저 캐시를 비우거나 다른 PC로 옮기면 장기 QC 기록이 사라지나요?</div>
           <p class="text-stone-600" data-ko="장기 QC 기록은 브라우저 로컬 저장소(localStorage)에 보관되므로, 정기적으로 '장기 QC 관리도 → Backup JSON'을 눌러 백업해 두시면 다른 PC에서도 'Restore JSON'으로 즉시 병합 복원할 수 있습니다." data-en="Long-term QC records reside in browser localStorage. Use 'Backup JSON' inside the QC Control Chart modal periodically to back up or transfer records across workstations via 'Restore JSON'.">장기 QC 기록은 브라우저 로컬 저장소(localStorage)에 보관되므로, 정기적으로 <strong>장기 QC 관리도 → Backup JSON</strong>을 눌러 백업해 두시면 다른 PC에서도 <strong>Restore JSON</strong>으로 즉시 병합 복원할 수 있습니다.</p>
         </div>
         <div class="bg-white border border-[#d1cfc7] p-4 space-y-1">
-          <div class="font-bold text-stone-900">Q3. 연구 데이터가 외부 서버로 전송될 위험은 없나요?</div>
+          <div class="font-bold text-stone-900" data-ko="Q3. 연구 데이터가 외부 서버로 전송될 위험은 없나요?" data-en="Q3. Is there any risk of research data being transmitted to an external server?">Q3. 연구 데이터가 외부 서버로 전송될 위험은 없나요?</div>
           <p class="text-stone-600" data-ko="없습니다. IsoCalib은 100% 클라이언트 브라우저 메모리 내에서만 연산을 수행하는 Zero-Server 아키텍처로 설계되어 외부 네트워크로 어떠한 측정값도 전송하지 않습니다." data-en="None. IsoCalib executes 100% locally inside your browser's JavaScript engine with zero external data transmission.">없습니다. IsoCalib은 100% 클라이언트 브라우저 메모리 내에서만 연산을 수행하는 Zero-Server 아키텍처로 설계되어 외부 네트워크로 어떠한 측정값도 전송하지 않습니다.</p>
         </div>
       </div>
@@ -299,7 +299,7 @@
   <!-- Footer -->
   <footer class="border-t border-[#e5e3dc] py-8 text-xs text-stone-500 font-serif-title mt-12">
     <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-      <p class="font-sans font-medium text-stone-700">IsoCalib v1.5.0 — Standard Operating Procedure (DOI: 10.5281/zenodo.24296623)</p>
+      <p class="font-sans font-medium text-stone-700">IsoCalib v1.6.0 — Standard Operating Procedure (DOI: 10.5281/zenodo.23239185)</p>
       <a href="index.html" class="font-mono text-xs font-bold text-stone-900 underline no-print">Return to IsoCalib Platform →</a>
     </div>
   </footer>
